@@ -1544,9 +1544,8 @@ is unlocked. Lock the computer, and keep the wallet's auto-lock short.
 [Buy with card](/getting-started/buy-with-card/) adds parts outside the bridge, with limits of their own:
 
 - **Stripe sells the USDC**, under its own terms and identity checks, and only where it sells (the European Union and
-  the United States). Buy follows the [Terms of Service](/reference/terms/): it is not offered in the United States or
-  the places they list, and refuses visitors from there by their IP's country, which is a best guess; getting around it
-  breaks the Terms.
+  the United States). Buy refuses the places the [Terms of Service](/reference/terms/) list, by the visitor's IP's
+  country, which is a best guess; getting around it breaks the Terms.
 - **Ordinary wallet signatures only.** The Buy service checks the buyer's permit as an ordinary signature by the
   wallet's own key, so a contract wallet such as a Safe can't buy. An address with an EIP-7702 delegation (a smart
   account) works only if its delegate checks signatures for USDC (ERC-1271), as MetaMask's smart account does.

@@ -62,7 +62,7 @@ security pages are the full account, and they change as the project does: link t
   A burn output locks 0.3 KAS for good ([Fees](/protocol/fees/),
   [Burns lock KAS too](/security/known-limits/#burns-lock-kas-too)).
 - **Buying with a card adds Stripe and the Buy service.** Stripe sells the USDC under its own terms and identity
-  checks, only where it sells and where the Terms let Buy be offered (not the United States). The Buy contract was
+  checks, only where it sells (the European Union and the United States) and where the Terms let Buy be offered. The Buy contract was
   reviewed with attack rounds on a copy of Ethereum mainnet but has no independent audit; USDC or USDT sent straight
   to a deposit address stays there; the network fee is an estimate, capped at what the buyer signed
   ([Buy with card](/security/known-limits/#buy-with-card)).

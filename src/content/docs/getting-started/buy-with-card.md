@@ -30,7 +30,7 @@ wallet through the contract into the vault.
 |---|---|
 | An Ethereum wallet: MetaMask, or a phone wallet through WalletConnect | Stripe delivers the USDC to it, and you sign the permit with it. **No ETH is needed.** |
 | Your Kaspa wallet's address (`kaspa:q…`) | Where the kUSDT arrives ([kUSDT Wallet](/getting-started/wallet/) or another Kaspa wallet) |
-| A card, and to be where Stripe sells | Stripe's crypto onramp sells to buyers in the European Union and the United States. The interface is not offered in the United States ([Terms of Service](https://trestly.io/terms), section 5), so Buy refuses US visitors, and every place the Terms list. The Buy page says where it is offered. |
+| A card, and to be where Stripe sells | Stripe's crypto onramp sells to buyers in the European Union and the United States (Stripe itself leaves some places out, Hawaii among them). Buy refuses every place the [Terms of Service](https://trestly.io/terms) list (section 5) and the US territories outside Stripe's onramp. The Buy page says where it is offered. |
 
 A purchase is between 10 and 1 000 US dollars. A wallet has one purchase on its way at a time: starting a new one
 while the last is still unpaid replaces it; once one is paid, it finishes first.

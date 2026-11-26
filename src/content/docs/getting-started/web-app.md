@@ -17,9 +17,9 @@ experimental software, with links to these docs and to the [Terms of Service](/r
 Service**: **I understand the risk** stays off until the box is ticked, and accepting then carries out the connect.
 The browser remembers which version of the terms you accepted, so the notice does not come back, until a new version
 of the terms asks again (at the next Connect, or when a wallet you connected earlier comes back).
-The terms are at version 2 since 26 November 2026, so
-everyone who accepted version 1 is asked once more. Among other things they say where the app is not offered (places
-under comprehensive sanctions, and the United States) and which addresses it refuses ([below](#what-the-page-checks-itself)).
+The terms are at version 3 since 26 November 2026 (version 3 no longer excludes the United States), so everyone who
+accepted an earlier version is asked once more. Among other things they say where the app is not offered (places
+under comprehensive sanctions) and which addresses it refuses ([below](#what-the-page-checks-itself)).
 **Not now** closes it and connects nothing; the next Connect asks again. The `/terms` page opens without the notice
 over it, so the terms can be read first.
 

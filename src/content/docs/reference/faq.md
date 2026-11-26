@@ -106,8 +106,8 @@ If such a burn lands anyway, it is held and paid if Tether unblocks the address.
 
 ### Can I use Trestly from anywhere?
 
-No. The [Terms of Service](/reference/terms/) do not offer the web app, kUSDT Wallet or these docs to persons in the
-United States, or in places under comprehensive sanctions, and the web app builds no deposit from, and no payout to,
+No. The [Terms of Service](/reference/terms/) do not offer the web app, kUSDT Wallet or these docs in places under
+comprehensive sanctions, or to sanctioned persons, and the web app builds no deposit from, and no payout to,
 an address on the US Treasury's sanctions list. The contracts themselves are public and check none of this.
 
 ### Which wallets support kUSDT?

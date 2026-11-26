@@ -54,9 +54,8 @@ bridges it to the Kaspa address they choose: it arrives as an ordinary kUSDT min
   address on the page (the connected kUSDT Wallet's is filled in).
 - **There is no Buy API.** `/buy-api/*` is the web app's own back end: it refuses requests from other sites, has no
   stable interface and can change without notice. A page of yours can't start a card purchase for its users.
-- **Where it is offered.** Buy follows the [Terms of Service](/reference/terms/): it is not offered in the United States
-  or the places they list, and refuses visitors from there. Stripe's own onramp sells in the European Union and the
-  United States, so today that leaves the European Union. Don't promise it to users elsewhere.
+- **Where it is offered.** Where Stripe's onramp sells, the European Union and the United States, less the places the
+  [Terms of Service](/reference/terms/) list, whose visitors Buy refuses. Don't promise it to users elsewhere.
 - **Stripe is the seller** of the USDC, under its own terms, with its own identity checks; card refunds and disputes
   are Stripe's. Name Stripe truthfully if you mention it, without implying it endorses you.
 
