@@ -7,7 +7,7 @@ description: Limits of the v1 design that users, partners and auditors should kn
 
 Kaspa cannot verify Ethereum or BNB Chain, and they cannot verify Kaspa. In v1 a federation of 5 signers attests
 to deposits and burns, and 3 of them suffice. The [threat model](/security/threat-model/) shows what a bad quorum
-could do; rate limits on both sides cap it. At the mainnet launch three stolen signer keys could mint at most
+could do; rate limits on both sides cap it. With the mainnet values three stolen signer keys could mint at most
 the mint allowance at once, 100 000 kUSDT (twice the signers' daily limit), and 200 000 in any 24 hours. Until 14
 November 2026 the plan kept 500 000, ten times the daily limit; the owner lowered it on the reviewers' advice (run 21,
 R21-ECON-5), and the deployer now refuses a mainnet ceiling above twice the limit.
@@ -20,7 +20,7 @@ signatures. This is the planned direction, not part of v1, and it has no date.
 **It would cover one direction only.** A proof checked on Kaspa replaces the signers' word about deposits, so it
 removes the risk of unbacked mints. Releases are the other direction: the vaults on Ethereum and BNB Chain would have
 to verify Kaspa burns themselves, which needs a Kaspa light client on the EVM side, a separate and harder project.
-Until then, a release rests on 3 of 5 signers, capped by each vault's release allowance (50 000 USDT at once at the launch, under
+Until then, a release rests on 3 of 5 signers, capped by each vault's release allowance (50 000 USDT at once on mainnet, under
 150 000 in any 24 hours). Every payout waits in the vault first, and the monitor pauses the vaults the moment it
 sees one queued with no burn behind it.
 
@@ -35,16 +35,16 @@ the launch, with what is planned later:
 | One daily limit for everyone | The signers' daily limit is shared by all users, so one large holder can fill it and others wait, up to a day. Deposits already pay a fee that rises as the day's deposits grow. See [The daily limit can be used up by one party](#the-daily-limit-can-be-used-up-by-one-party) | A withdrawal fee that rises with use, as deposits have |
 | A recipient blocked after the payout was queued | If Tether blocks an address during the payout's 10-minute wait, the vault still pays it and the USDT is frozen there. It is rare, and the signers check the address when they sign. See [Blocked recipients](#blocked-recipients) | The next vault checks the address again when it pays |
 | Both vaults back kUSDT together | kUSDT from one chain can be redeemed from the other vault, so if one chain's USDT is lost, holders on the other chain share the loss. See [Redemptions depend on one vault](#redemptions-depend-on-one-vault) | Nothing: this is how kUSDT works |
-| A flood of forged payouts | After three stolen signer keys, every forged payout must be cancelled before the vaults run again, one cancel per call. `kusdt cancel-plan` writes the Safe's transactions, 50 cancels in each. See [Forged payouts are cancelled one by one](#forged-payouts-are-cancelled-one-by-one) | The operators practise `kusdt cancel-plan` once on the testnet before the launch |
+| A flood of forged payouts | After three stolen signer keys, every forged payout must be cancelled before the vaults run again, one cancel per call. `kusdt cancel-plan` writes the Safe's transactions, 50 cancels in each. See [Forged payouts are cancelled one by one](#forged-payouts-are-cancelled-one-by-one) | A practice run of `kusdt cancel-plan` on the testnet (planned before the launch; not recorded here as done) |
 | Mint signatures don't fix the KAS amounts | The signers sign each recipient's kUSDT, not the small amount of KAS under it, so someone who copies a signed mint can choose that KAS, down to the 1 KAS floor. No kUSDT is lost | The next minter contract binds it |
 | The pool's rules | Bots or tiny holders can hold selling up for a while, someone can take 0.5 KAS from the pool's reserve once, and a filled reserve address no longer stops the wallets (they read the reserve another way). See [Pool transactions wait a few seconds](#pool-transactions-wait-a-few-seconds-while-more-than-half-of-the-cap-is-in-use) and [The KAS under the pool's kUSDT reserve](#the-kas-under-the-pools-kusdt-reserve-can-be-taken-down-to-its-floor-once) | A new pool contract after the launch |
-| The testnet signers shared one connection | On the public testnet (4 to 14 November 2026) all five signers used one RPC per chain and one Kaspa node. Mainnet refuses that setup. See [The testnet runs on one host](#the-testnet-runs-on-one-host) | Nothing for mainnet |
+| The testnet signers shared one connection | On the public testnet all five signers use one RPC per chain and one Kaspa node. Mainnet refuses that setup. See [The testnet runs on one host](#the-testnet-runs-on-one-host) | Nothing for mainnet |
 | One wallet for testnet and mainnet, and the API sharing the coordinator's node | The wallet uses the same keys on both, and the coordinator's API process reads the coordinator's own Kaspa node. See [The wallet's keys are the same on test networks and on mainnet](#the-wallets-keys-are-the-same-on-test-networks-and-on-mainnet) and [A flood can take the public answers down](#a-flood-can-take-the-public-answers-down-and-the-machines-network-with-them) | Testnet keys of their own with a testnet reset; an API node of its own is the operator's choice |
 | A catching-up monitor cannot pause the minter or the pool | A monitor hours behind cannot name the minter's and the pool's current coins, so its pauses of those fail until it has caught up (its vault pauses still work). The other monitor covers that time. See [A monitor whose own network is cut](#a-monitor-whose-own-network-is-cut) | The monitor finds those coins with kaspad's `getUtxosByCovenantIds` once kaspad has it |
 
 Also decided: the Ethereum Safe that owns the vault needs 2 of its 3 owners, as on BNB Chain, so one lost owner key
-does not lock that vault's owner for good. The change is on the launch list, and the Ethereum Safe needs all three
-owners only until it is made. The deposit fee's meter is a quarter of the signers' daily limit, and the mint allowance
+does not lock that vault's owner for good. Done: both Safes need 2 of their 3 owners (read on chain, 26 November
+2026). The deposit fee's meter is a quarter of the signers' daily limit, and the mint allowance
 twice it (see [Limits](/protocol/limits/#at-the-mainnet-launch)).
 
 ## A reorg that flips a mint and a skip
@@ -390,6 +390,25 @@ how many wait for gas. Mainnet only; with no fresh price nothing waits.
 high. **The remedy** beyond this, for the owner: a higher Ethereum `minReleaseFee` (`setFees`, through the owner's
 48-hour delay).
 
+## One of the coordinator's RPCs can hold up a chain's payouts
+
+Found in the review of 24 November 2026. The coordinator reads each chain through two or more RPCs and believes none of
+them alone about anything that pays, and the signers check every payout on their own RPCs, so a lying or broken RPC
+can't misdirect a payout. It can delay that chain's payouts for as long as it stays in `evmRpcs`:
+
+- **Fees.** The relayer bids the lowest fee any RPC quotes, so that no RPC can make it overpay. One that quotes far too
+  low (a broken one quoting 0) keeps every bid under what blocks take, and each try starts again from that quote.
+- **Nonce.** It takes the highest transaction count any RPC reports, so that a lagging one can't make it reuse a spent
+  nonce. One that reports a count far ahead puts every transaction at a nonce that never runs.
+- **The vault's state.** Whether the vault is paused, its backing and its allowance are read from the first RPC alone
+  (they only size the queue), and the first RPC alone saying a queued payout is not queued turns it back, logged as "left
+  the chain (a reorg of the EVM chain)". The signers then refuse to sign it again while the vault still holds it, and it
+  waits, backing off up to an hour.
+
+Since this review the coordinator logs the RPC that quotes under a quarter of another's fee, and one that counts the
+relayer's transactions more than two ahead of the others. **What to do:** when one chain's payouts wait with "was not
+mined in 300 s", or a reorg nobody else saw, look for those lines and take that RPC out of `evmRpcs`.
+
 ## Rules the vault cannot check
 
 The vault cannot see Kaspa, and USDT pays a blacklisted address. Four rules rest on the signers alone:
@@ -690,7 +709,8 @@ Since round 11 this no longer stops a payout or pauses the bridge:
 - **A burn at such an address is still paid.** The address of a burn is fixed by its amount, chain and recipient,
   and nothing can ever be spent from it, so coins sent there stay for good. Each signer and the coordinator also
   keep the burns their own followers read from the transactions the chain accepted, with the block that accepted
-  each, and take a burn from that record when its address cannot be listed. A signer still signs only for a burn
+  each, and take a burn from that record when its address cannot be read (too full to list, or the read failing for
+  another reason: the record alone is enough, as below). A signer still signs only for a burn
   that is final on its own node, and checks on the spot that the block is still on its node's chain.
 - **The minter and the pool are still followed.** A monitor that cannot list the minter's or the pool's own address,
   or since run 21 (R21-MON2-3) whose node does not answer a read of it in time once it has read it crowded (a hundred
@@ -1070,6 +1090,16 @@ app's too), has one cap, about 10 %. So forged kUSDT dumped by hand after a quie
 those buys brought in on top of the usual cap, and an honest seller is offered up to a cap less than the covenant
 allows at that moment. The covenant is unchanged; the docs were corrected (they said the credit fades over a window).
 
+**Credit from a buy that only cancelled earlier sells never lapses** (review of 24 November 2026). A buy that brings a
+positive count back to zero (a sell, then the same KAS bought back) keeps what it cancelled as credit, and while the
+count is not below zero neither time nor a tick takes it back: only a sell or a withdrawal uses it. A withdrawal counts
+as that much KAS out, so after such a round trip and a quiet period an honest provider's large withdrawal can leave
+sells no room: after a full-cap round trip, about 7 minutes for a 10 % withdrawal and up to an hour for half of the
+pool or more (with 5-second slots for up to an hour and a half). Without the round trip the same withdrawals change
+nothing. Anyone can arm it for about 1 % of a cap in swap fees, which is no stronger than selling a cap an hour
+(Daybreak [13]). Nothing can be taken by it: withdrawals are never refused, and the KAS out stays within the bound.
+The covenant is unchanged; a later pool covenant could let this credit lapse at the refill rate.
+
 ## Pool transactions wait a few seconds while more than half of the cap is in use
 
 The sell cap refills with the age of the pool's own UTXO, and time a pool transaction does not claim is lost. So
@@ -1317,9 +1347,16 @@ tell the providers to withdraw from the old one as their wallets find a slot. Th
 admin key is stolen"). Not decided, for a later pool covenant: `unpause` only on a paused pool and `set_keys` only
 with a change narrow this (the admin can still alternate keys); a least age between the admin's spends closes it.
 
+## A lost pool admin key
+
+A lost (not stolen) admin key can't be replaced: `set_keys` needs the admin's own signature. Nobody can then unpause
+the pool, collect its protocol fees or change its guardian, so the guardian's next pause of swaps and new liquidity is
+for good, and the fees stay in the pool. Withdrawals stay open, so the providers get out, and a new pool is deployed.
+So the admin key is best kept offline in more than one copy.
+
 ## The first deposit sets the pool's price
 
-Whoever makes the first deposit into a new pool sets its starting price. Arbitrage then moves it toward the market.
+The admin's first deposit into a new pool (`init` takes the admin's signature) sets its starting price. Arbitrage then moves it toward the market.
 
 ## The KAS under the pool's kUSDT reserve can be taken down to its floor, once
 
@@ -1349,6 +1386,19 @@ signers, each with its own limit, and the minter's on-chain allowance still appl
 Such a signer has forgotten for good, not for 24 hours, which mints it signed: `fuseHoldUntil` only delays it. Its
 refunds are not made weaker by that, since every refund waits the deepest finality tier whatever its size and
 whatever the signer remembers (since round 14, R14-ONCE-L1).
+
+## A signer rebuilt from a checkpoint trusts it
+
+Found in the review of 24 November 2026. A signer started without its state (rebuilt, restored without state, or
+joining after the node no longer keeps the launch) follows the minter from the checkpoint its operator puts in
+`signer.json`, and does not prove it first: a minter coin already spent there is fine (the follower reads on from
+`scanFrom` and sees the spend), so a coin the node doesn't hold is not refused, and one that never existed looks the
+same. A made-up checkpoint from a lying source leaves that signer's follower following nothing, with `/health` still
+200: it signs no refund, its guard against minting behind the minter and its charge of mints made after a rollback
+stop working, and its records of mints never retire. No funds can move by it: mints and payouts still need real
+deposits and burns, checked as ever. **What to do:** take the checkpoint from two services different people run and
+compare the minter's outpoint and state (signer README, RUNBOOK). A later signer could start following only once it has
+seen the checkpoint's coin, or its spend, on its own node.
 
 ## A signer keeps about a day of mints and a week of releases
 
@@ -1489,10 +1539,33 @@ browser's stored data. It does not hold against someone who sits at your unlocke
 developer tools on the wallet itself: they can do what the wallet can, and read the recovery phrase while the wallet
 is unlocked. Lock the computer, and keep the wallet's auto-lock short.
 
+## Buy with card
+
+[Buy with card](/getting-started/buy-with-card/) adds parts outside the bridge, with limits of their own:
+
+- **Stripe sells the USDC**, under its own terms and identity checks, and only where it sells (the European Union and
+  the United States). Buy follows the [Terms of Service](/reference/terms/): it is not offered in the United States or
+  the places they list, and refuses visitors from there by their IP's country, which is a best guess; getting around it
+  breaks the Terms.
+- **Ordinary wallet signatures only.** The Buy service checks the buyer's permit as an ordinary signature by the
+  wallet's own key, so a contract wallet such as a Safe can't buy. An address with an EIP-7702 delegation (a smart
+  account) works only if its delegate checks signatures for USDC (ERC-1271), as MetaMask's smart account does.
+- **Anything sent to a deposit address directly stays there.** USDC or USDT sent to a `BuyForwarder` without the Buy
+  contract can't be moved: the contract has no owner or admin to return it.
+- **The network fee is an estimate**, made when the bridge is sent and capped at the maximum the buyer signed; what it
+  takes above the gas the bridge finally burns stays in the gas wallet, which pays later bridges' gas.
+- **The Buy service can stop.** It runs on Cloudflare and reads Ethereum through an RPC provider; while it, Stripe or
+  Ethereum is unavailable, a purchase waits. The USDC delivered stays in the buyer's own wallet: they can sign again
+  later, or bridge it themselves on the Bridge page (which needs ETH for gas).
+- **The gas wallet is a key on a server.** Stolen, it could only send bridges buyers already signed (to their own Kaspa
+  keys, within their maximums) and spend the gas wallet's own ETH and fees. It is kept small.
+- **A Tether transfer fee would strand the last refund at a shared deposit address.** Tether has never switched USDT's
+  fee on; if it did, refunds would arrive short and the last one at an address could not be returned in full.
+
 ## The testnet runs on one host
 
-The public testnet has run since 4 November 2026 on TN10, Sepolia and BSC testnet, at `testnet.trestly.io` (paused on 14 November 2026,
-back that evening). Its five signers, the coordinator and the monitor ran on one
+The public testnet has run since 4 November 2026 on TN10, Sepolia and BSC testnet, at `testnet.trestly.io`, for
+developers; it has been offline at times. Its five signers, the coordinator and the monitor run on one
 test host, in isolated containers, so it was not the federation of five independent operators that mainnet needs
 (see [Operations](/developers/operations/#the-testnet-deployment)). They also shared one source per chain: one EVM RPC
 for Sepolia and one for BSC testnet, the same for every signer, the coordinator and the monitor, and one TN10 node. A
@@ -1501,5 +1574,4 @@ provider or a node that lied could therefore have had all five signers sign an u
 source, seeing nothing wrong. Mainnet refuses that layout: each signer reads at least two RPCs per chain from
 different providers (a mainnet signer does not start with fewer, and `kusdt check` fails it) and runs its own Kaspa
 node on its own machine ([What a signer needs](/developers/operations/#what-a-signer-needs)). Accepted for the testnet
-(14 November 2026): nothing about mainnet changes. The testnet has run again since the evening of 14 November 2026,
-with test coins only. Several protections on this site (finality checks, signer-side rules, the monitor's alarms) live in the services, so they are only as good as their deployment.
+(14 November 2026): nothing about mainnet changes. The testnet holds test coins only. Several protections on this site (finality checks, signer-side rules, the monitor's alarms) live in the services, so they are only as good as their deployment.

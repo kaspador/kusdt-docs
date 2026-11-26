@@ -13,7 +13,8 @@ in that window as well, so just under three times its ceiling can leave a vault.
 
 | Compromised | Kaspa side | EVM side (each vault) |
 |---|---|---|
-| 1 or 2 signers | Nothing | Nothing |
+| 1 signer | Nothing stolen; it can veto a recovery (the 72-hour path for two lost keys) | Nothing |
+| 2 signers | Nothing stolen. Lost, refusing, or one rogue and one lost: every 4-of-5 action stops (lifting a minter pause, a nonce skip, so no refund of a deposit that can never be minted, a new signer set), and a rogue among them vetoes every recovery. Mints go on (3 of 5) while not paused | Nothing: the Safe can replace a vault's signers (48 hours) |
 | 3 signers (a bad quorum) | Mint unbacked kUSDT within the allowance, while not paused | Pay out without burns, within the release allowance, while not paused |
 | 4 or 5 signers | Raise the mint allowance, so only the remaining hard cap bounds minting; unpause; replace the signers and the minter's guardian, so that the minter can no longer be paused | Same as 3: the vault's allowance and signer set belong to the owner, and the vaults' and the pool's guardians are not theirs to change |
 | Guardian key | Pause the minter and the pool | Pause the vault |
@@ -93,15 +94,15 @@ A review of every attack we know of, as of 7 November 2026. Status means:
 | The extension's supply chain (npm dependencies) | A lockfile audit and reproducible builds. CI already reproduces the WebAssembly core the wallet embeds; the extension's own bundle is not yet checked | Open |
 | Mistakes | A burn to a wrong address cannot be undone. The wallet refuses the burns it knows can't be paid | By design |
 
-### Before mainnet, in order
+### From before mainnet, in order
 
 1. The pool's circuit breaker. **Done.**
 2. No silent worse re-quotes in the wallet. **Done.**
-3. At least 2 independent monitors, with external alerts on `/health`.
-4. Five independent signer operators. Five are lined up; nothing runs on mainnet yet.
+3. At least 2 independent monitors, with external alerts on `/health`. Two monitors run on mainnet.
+4. Five independent signer operators. **Done:** five run on mainnet since the launch on 15 November 2026.
 5. External audits of the covenants, their compiler and the vault, and allowances sized to what can be lost.
    With 3 stolen keys and a pause within the wait, no forged payout leaves the vaults. Without one, today's limits
-   risk about 100 000 USDT from them (both vaults' release allowances at the launch). Forged kUSDT can still take at most about 10 % of the pool's KAS (up to about twice that right after buys), and it stays
+   risk about 100 000 USDT from them (both vaults' release allowances). Forged kUSDT can still take at most about 10 % of the pool's KAS (up to about twice that right after buys), and it stays
    a claim on the vaults: see below.
 
 See also the [mainnet checklist](/security/mainnet-checklist/).
@@ -149,7 +150,7 @@ then pauses the pool (see [KasPool](/contracts/kaspool/#the-circuit-breaker)).
 This is an accepted limit (the project owner's decision, 6 November 2026): Kaspa's governance takes effect at once, and 4 keys can replace the minter's guardian along with the signers. A delay would need a veto too, since 4 of the 5 signers are already the problem, and the covenant keeps its simpler form. What protects kUSDT here is that the five operators are truly independent.
 
 With 4 keys the Kaspa side loses its limits, because 4 signers set them. `set_limits` can raise the ceiling and
-the refill rate, so minting is bounded only by the remaining hard cap (`remaining`, 1 billion USDT at launch).
+the refill rate, so minting is bounded only by the remaining hard cap (`remaining`, 1 billion USDT at genesis).
 `unpause` can undo the guardian's pause of the minter, and `set_signers` can replace the signer set and the
 guardian, which takes over BridgeMint for good. On the Kaspa side, the INV-1 monitor is then the defence.
 

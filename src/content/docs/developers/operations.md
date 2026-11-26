@@ -3,9 +3,8 @@ title: Operations
 description: How the bridge is deployed and run. What runs where, the testnet steps, the mainnet packages, publishing, watching, alarms and keys.
 ---
 
-This page follows the runbook in `deploy/README.md`. The public testnet has run since 4 November 2026 on one test host
-and was paused on 14 November 2026; it came back that evening, at `testnet.trestly.io`, for developers and
-integrators to test against ([Test on the public testnet](/getting-started/public-testnet/)). kUSDT launched on mainnet on 15 November 2026 from release `mainnet-v0.9.8-rc.25`; the mainnet
+This page follows the runbook in `deploy/README.md`. The public testnet has run since 4 November 2026 on one test host,
+at `testnet.trestly.io`, for developers and integrators to test against; it can be offline or reset ([Test on the public testnet](/getting-started/public-testnet/)). kUSDT launched on mainnet on 15 November 2026 from release `mainnet-v0.9.8-rc.25`; the mainnet
 addresses are on the [Status](/overview/status/#addresses) page.
 
 ## What runs where
@@ -13,7 +12,7 @@ addresses are on the [Status](/overview/status/#addresses) page.
 | Part | Testnet | Mainnet |
 |---|---|---|
 | Vaults | Sepolia and BSC testnet, MockUSDT | Ethereum (USDT) and BNB Chain (BSC-USD); owner = an AccessManager whose admin is a Safe (48-hour delays) |
-| kUSDT, KasPool | Kaspa testnet-10 | Kaspa mainnet; genesis reviewed by kascov.io |
+| kUSDT, KasPool | Kaspa testnet-10 | Kaspa mainnet; the genesis review by kascov.io is still open ([mainnet checklist](/security/mainnet-checklist/), item 6) |
 | Signers ×5 | One host, five containers | Five operators, five machines, each with its own Kaspa node and EVM RPCs |
 | Coordinator | Next to the signers | A host of its own; its keys pay network costs (KAS and gas) and can't move bridge funds |
 | Its public API (`kusdt api`) | A container beside it | A container beside it on its host; no key, the coordinator's files read-only |
@@ -228,7 +227,7 @@ Two more changes in the coordinator:
 
 ## The testnet deployment
 
-Running again since the evening of 14 November 2026, after a pause that day ([Test on the public testnet](/getting-started/public-testnet/)). `deployments/testnet.json`, deployed 9 November 2026:
+Runs for developers, and can be offline or reset ([Test on the public testnet](/getting-started/public-testnet/)). `deployments/testnet.json`, deployed 9 November 2026:
 
 | Item | Value |
 |---|---|
@@ -263,7 +262,7 @@ The coordinator API and the monitor's status are public, read-only JSON. Since t
 answered by processes of their own, `kusdt api` and `kusdt status`, from the files the coordinator and the monitor
 write (each mounted read-only); the coordinator and the monitor answer nobody from outside. On the public testnet
 (since 4 November 2026) the host's Caddy serves `testnet.trestly.io` (`deploy/kusdt.caddy`) with TLS, and routes by path. Until the mainnet launch, `trestly.io` and the
-old names, `kastools.com` and `kusdt.pearlchain.live`, redirected to it, so wallets already installed kept working. Since 14 November 2026 `trestly.io` shows the mainnet launch page instead, and `testnet.trestly.io` has served the testnet again since that evening. The testnet's routes were:
+old names, `kastools.com` and `kusdt.pearlchain.live`, redirected to it, so wallets already installed kept working. From 14 November 2026 `trestly.io` showed a mainnet launch page instead, and since 15 November 2026 it serves the mainnet app; `testnet.trestly.io` serves the testnet. The testnet's routes were:
 
 | Path | Goes to |
 |---|---|
@@ -591,3 +590,23 @@ releases. The operator needs kUSDT to start with, so keep an inventory sized to 
 are paid meanwhile as long as the two vaults together cover the supply: a wallet offers the other chain when the one
 they asked for cannot pay now. The vaults back kUSDT together, so a depeg of one chain's stablecoin is shared by all
 holders (see [known limits](/security/known-limits/)).
+
+## The Buy service
+
+[Buy with card](/getting-started/buy-with-card/) runs apart from the bridge: a Cloudflare Worker at
+`trestly.io/buy-api/*` (`bridge/buy`; its README has every setting). None of the bridge's operators run anything
+for it, and a card purchase reaches them as an ordinary deposit.
+
+- **Deploy:** `npm run deploy:mainnet` in `bridge/buy` (`wrangler.mainnet.jsonc`). Its secrets are set with
+  `wrangler secret put`: the Stripe keys (a restricted live key that can only make and read onramp sessions and
+  quotes), the gas wallet's key, a read RPC and a second RPC for the ETH price, and a token for the detailed health.
+- **It closes itself** (every answer but `/health` is a 503, and it sends nothing) while a setting is wrong: a test
+  flag or a test Stripe key on mainnet, a send relay that is not revert-protected, refused places missing the sanctioned
+  set, the price read from the same node as everything else, or a gas wallet that is not the Buy contract's `feeTo`.
+- **Watch** `GET /buy-api/health`: public, it says whether the service is open and counts what is on its way; with
+  `Authorization: Bearer <the health token>` it also shows the gas wallet's queue. Alert on it not answering 200, and on
+  the gas wallet's ETH balance.
+- **The gas wallet** pays each bridge's gas up front and collects the estimated network fee in USDC; once there is
+  enough, the service swaps the collected USDC back to ETH by itself. A transaction that can no longer land (a refill
+  past its deadline, a refund someone else already returned) is replaced by a 0-value transfer to itself, so the
+  wallet's queue never stalls for good.

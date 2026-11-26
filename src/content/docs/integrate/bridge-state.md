@@ -5,7 +5,7 @@ description: The coordinator's public API, the pause state on chain, what each a
 
 :::caution[Mainnet, not audited]
 kUSDT launched on mainnet (Kaspa mainnet, Ethereum and BNB Chain) on 15 November 2026, with real USDT. The
-deployment's vaults, covenant ID, pool ID and API address are on [Status](/overview/status/#addresses). Nothing has been independently audited, and a legal review is open
+deployment's vaults, covenant ID, pool ID and API address are on [Status](/overview/status/#addresses). No independent audit has been done
 ([Audit status](/security/audit-status/)). To test first, use the public testnet at
 [testnet.trestly.io](https://testnet.trestly.io) ([Test on the public testnet](/getting-started/public-testnet/)).
 :::

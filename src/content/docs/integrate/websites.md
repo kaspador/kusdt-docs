@@ -5,20 +5,20 @@ description: Sending users to the Trestly web app, using kUSDT Wallet from a pag
 
 :::caution[Mainnet, not audited]
 kUSDT launched on mainnet (Kaspa mainnet, Ethereum and BNB Chain) on 15 November 2026, with real USDT. The
-deployment's vaults, covenant ID, pool ID and API address are on [Status](/overview/status/#addresses). Nothing has been independently audited, and a legal review is open
+deployment's vaults, covenant ID, pool ID and API address are on [Status](/overview/status/#addresses). No independent audit has been done
 ([Audit status](/security/audit-status/)). To test first, use the public testnet at
 [testnet.trestly.io](https://testnet.trestly.io) ([Test on the public testnet](/getting-started/public-testnet/)).
 :::
 
 ## Linking to the web app
 
-The simplest integration is a link. The web app is at `https://trestly.io`, and opens there once the mainnet launch is
-verified. Its pages are plain paths ([The web app](/getting-started/web-app/#sections)):
+The simplest integration is a link. The web app is at `https://trestly.io`. Its pages are plain paths ([The web app](/getting-started/web-app/#sections)):
 
 | Path | Opens |
 |---|---|
 | `/` | The main page |
 | `/bridge` | The bridge, from an EVM chain to Kaspa |
+| `/buy` | Buy kUSDT with a card ([below](#buy-with-card)) |
 | `/swap` | KAS⇄kUSDT swaps |
 | `/pool` | Liquidity in KasPool |
 | `/portfolio` | What the connected wallets hold |
@@ -26,8 +26,10 @@ verified. Its pages are plain paths ([The web app](/getting-started/web-app/#sec
 | `/network` | The Reserves page opened at its Bridge status: each network working or paused, the contracts, the kUSDT and pool IDs |
 | `/activity` | What the user's wallets did |
 | `/terms` | The [Terms of Service](/reference/terms/) |
+| `/privacy` | The [Privacy Policy](/reference/privacy/) |
 
-Any other path opens the main page. `/bridge` reads two query parameters, and no page reads any other:
+Any other path opens the main page. `/bridge` reads two query parameters, and no page reads any other of yours (`/buy`
+keeps its own purchase in the address, as `?session=`):
 
 | Parameter | Effect |
 |---|---|
@@ -38,8 +40,25 @@ For example, `https://trestly.io/bridge?to=evm&from=2` opens the bridge back to 
 parameter for an amount or an address: the user enters them, and the page fills in the connected wallet's address.
 Links from the time of hash routes (`/#/bridge?to=evm`) still land on the same page.
 
-On a first visit the web app asks the user to accept its Terms of Service
-([Terms of Service](/getting-started/web-app/#terms-of-service)).
+The first time the user connects a wallet, the web app asks them to accept its Terms of Service
+([Terms of Service](/getting-started/web-app/#terms-of-service)); browsing needs nothing.
+
+## Buy with card
+
+To let your users buy kUSDT with a card, link to `https://trestly.io/buy`. They pay Stripe by card (or Apple Pay or
+Google Pay), Stripe delivers USDC to their own Ethereum wallet, and the [Buy contract](/contracts/buy-forwarder/)
+bridges it to the Kaspa address they choose: it arrives as an ordinary kUSDT mint
+([Buy kUSDT with a card](/getting-started/buy-with-card/)).
+
+- **A link is the whole integration.** `/buy` reads no parameter of yours: the user enters the amount and the Kaspa
+  address on the page (the connected kUSDT Wallet's is filled in).
+- **There is no Buy API.** `/buy-api/*` is the web app's own back end: it refuses requests from other sites, has no
+  stable interface and can change without notice. A page of yours can't start a card purchase for its users.
+- **Where it is offered.** Buy follows the [Terms of Service](/reference/terms/): it is not offered in the United States
+  or the places they list, and refuses visitors from there. Stripe's own onramp sells in the European Union and the
+  United States, so today that leaves the European Union. Don't promise it to users elsewhere.
+- **Stripe is the seller** of the USDC, under its own terms, with its own identity checks; card refunds and disputes
+  are Stripe's. Name Stripe truthfully if you mention it, without implying it endorses you.
 
 ## Using kUSDT Wallet from a page
 
@@ -51,7 +70,9 @@ events, and note:
 - Amounts are decimal strings (or safe integers) of the smallest unit: sompi for KAS (10⁸ in 1 KAS), base units for
   kUSDT (10⁶ in 1 kUSDT).
 - Connections are per network. `kaspa_getNetwork` answers any page; `kaspa_switchNetwork` asks the user to move.
-- Until the user has accepted the wallet's Terms of Service, every method but `kaspa_getNetwork` is answered `4100`.
+- Until the user has accepted the wallet's Terms of Service, no site counts as connected: `kaspa_requestAccounts` opens
+  the wallet, which shows the terms first and then the request, and every other method but `kaspa_getNetwork` is
+  answered `4100`.
 - A site has at most 8 requests waiting at a time; past that, `-32002`.
 
 Deposits are made on Ethereum or BNB Chain, so a page uses the user's EVM wallet for them (EIP-1193, EIP-6963 or

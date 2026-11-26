@@ -3,7 +3,7 @@ title: Roadmap
 description: What is done, the mainnet launch, and what comes next.
 ---
 
-As of 15 November 2026. Order follows the project's working plan; apart from the launch there are no dates.
+As of 26 November 2026. Order follows the project's working plan; apart from what is done there are no dates.
 
 ## Done
 
@@ -22,31 +22,31 @@ As of 15 November 2026. Order follows the project's working plan; apart from the
 - Refunds, a load run, a rehearsal of the vault on mainnet forks, and an internal security review with its fixes.
 - Deployment tooling: a services image, a testnet compose file, a runbook, and mainnet packages for the signer, coordinator, monitor, deployer and web app (built and rehearsed).
 - The public testnet: vaults on Sepolia and BSC testnet, genesis and pool on testnet-10, and the services, public
-  since 4 November 2026 with a testnet build of the wallet. It paused on 14 November and came back that evening, at
-  [testnet.trestly.io](https://testnet.trestly.io), for testing integrations
-  ([Test on the public testnet](/getting-started/public-testnet/)).
+  since 4 November 2026 with a testnet build of the wallet, at [testnet.trestly.io](https://testnet.trestly.io), for
+  developers ([Test on the public testnet](/getting-started/public-testnet/)).
 - The vault owner as an OpenZeppelin AccessManager under a Safe, which the mainnet deployer builds and verifies, and a monitor that watches the owner and can hold a canceller key.
 - The pool's net-flow circuit breaker, finality tiers for larger burns, and an HSM or KMS signing option.
 - `kusdt govern-sign`, `govern-submit` and `rotate-plan`, with a signer rotation rehearsal.
-- The Reserves page, which showed proof of reserves live on the public testnet, and WalletConnect in the web app.
+- The Reserves page, proof of reserves read live from the vaults and the minter, and WalletConnect in the web app.
 - A CI job that recompiles the covenant bytecode and compares it.
 - Four outside reviews, each finding answered on [Audit status](/security/audit-status/). None of them is an audit.
 - This documentation site.
+- The mainnet launch on 15 November 2026 (Kaspa, Ethereum and BNB Chain), from the release
+  `mainnet-v0.9.8-rc.25`: five independent signer operators, two monitors, and the web app open to anyone at
+  [trestly.io](https://trestly.io), with the Reserves page live. The addresses are on
+  [Status](/overview/status/#addresses).
 - kUSDT Wallet in the [Chrome Web Store](https://chromewebstore.google.com/detail/kusdt-wallet/nnncenjlgkigbhjhhkbbmnnofbefenob) since 17 November 2026, now at version 1.0.2.
-
-## Now: the mainnet launch
-
-kUSDT launched on mainnet on 15 November 2026 (Kaspa, Ethereum and BNB Chain), from the release
-`mainnet-v0.9.8-rc.25`, and the addresses are on [Status](/overview/status/#addresses). The launch is in progress: the
-web app opens at [trestly.io](https://trestly.io) after the final checks.
+- The bridge fee down to 0 % on both vaults on 21 November 2026, through the vault owner's 48-hour delay, leaving only
+  the minimum fees ([Fees](/protocol/fees/)).
 
 ## Next
 
 | # | Work |
 |---|---|
-| 1 | The open items of the [mainnet checklist](/security/mainnet-checklist/), among them an external audit, the legal review and a genesis review by kascov.io |
+| 1 | The open items of the [mainnet checklist](/security/mainnet-checklist/), among them an external audit and a genesis review by kascov.io |
+| 2 | The items planned after the launch on [Known limits](/security/known-limits/#accepted-for-the-launch): among them a withdrawal fee that rises with use, a vault that checks the recipient again when it pays, and new minter and pool contracts |
 
-No independent audit has been done, and the legal review is still open ([Audit status](/security/audit-status/)).
+No independent audit has been done ([Audit status](/security/audit-status/)).
 
 ## Later
 

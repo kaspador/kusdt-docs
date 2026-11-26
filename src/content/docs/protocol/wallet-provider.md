@@ -3,8 +3,9 @@ title: Wallet provider
 description: The window.kusdt interface that kUSDT Wallet and other Kaspa wallets (such as KaPay) inject into web pages.
 ---
 
-:::note[Mainnet version after the launch]
-The wallet extension (`wallet/extension`) implements this interface and was tested against the local stack and the public testnet. Its testnet build is at [testnet.trestly.io](https://testnet.trestly.io/downloads/kusdt-wallet-testnet.zip), for testing pages against this interface ([Test on the public testnet](/getting-started/public-testnet/)). Its mainnet version comes right after the mainnet launch.
+:::note[kUSDT Wallet implements it]
+kUSDT Wallet (`wallet/extension`) implements this interface. Its mainnet version is in the Chrome Web Store
+([Install](/getting-started/wallet/#install)). Its testnet build is at [testnet.trestly.io](https://testnet.trestly.io/downloads/kusdt-wallet-testnet.zip), for testing pages against this interface ([Test on the public testnet](/getting-started/public-testnet/)).
 :::
 
 Any Kaspa wallet that builds and signs kUSDT transactions itself can inject `window.kusdt`, an EIP-1193-style object:
@@ -60,7 +61,7 @@ A wallet that only implements a subset of methods (for example a mobile wallet l
 ```
 
 - `kusdt_capabilities` should answer any page without opening an approval prompt (like `kaspa_getNetwork`).
-- Wallets that do not implement `kusdt_capabilities` (such as kUSDT Wallet 1.0.2 and earlier) are assumed to support every method above; if an action call rejects with `4200`, the page marks that action unsupported for the session.
+- Wallets that do not implement `kusdt_capabilities` (such as kUSDT Wallet, up to 1.0.4) are assumed to support every method above; if an action call rejects with `4200`, the page marks that action unsupported for the session.
 - If `kaspa_switchNetwork` is omitted from `methods`, the page does not ask the wallet to switch networks and tells the user to switch in the wallet's Settings instead.
 
 Amounts are decimal strings (or safe integers) of the smallest unit. `params` may be the object itself or an
@@ -150,7 +151,9 @@ const now = await window.kusdt.request({ method: 'kaspa_switchNetwork', params: 
   reopens, and the largest sell that fits.
 - **No silent worse price**: if the pool moves before the transaction lands, the wallet quotes again. It goes
   ahead on its own only if the new quote is at least the one the user approved; for less it sends nothing and
-  shows the new numbers for the user to approve again. `minOut` stays the hard floor.
+  shows the new numbers for the user to approve again. `minOut` stays the hard floor. A withdrawal is judged by its
+  value instead: it goes ahead if it is worth at least 99 % of the approved value at the approved price and neither
+  side is more than 10 % below the approved amounts, and asks again otherwise.
 - **A buy shows the KAS its kUSDT keeps**: the kUSDT bought sits in a token coin of its own, which carries the
   deployment's token value (1.5 KAS) besides what is paid. The window shows it as "Kept in your token", as the Swap
   screen does (since run 21, R21-WALLET-2): it stays the user's, and goes with that kUSDT when it is sent on. A sale of

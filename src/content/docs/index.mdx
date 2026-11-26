@@ -22,11 +22,12 @@ hero:
       variant: minimal
 ---
 
-:::caution[Launch in progress, not audited]
-kUSDT launched on mainnet on 15 November 2026: Kaspa, Ethereum and BNB Chain. The contracts are deployed, and the
-vault addresses, the covenant IDs and the API are on [Status](/overview/status/#addresses). The bridge opens at
-[trestly.io](https://trestly.io) after the final checks. Trust no address that claims to be kUSDT and is not listed there. No independent audit has been done, and the legal
-review is still open ([Audit status](/security/audit-status/)). Bridge only what you can afford to lose.
+:::caution[Live on mainnet, not audited]
+The bridge has been live on mainnet since 15 November 2026: Kaspa, Ethereum and BNB Chain, open to anyone at
+[trestly.io](https://trestly.io). Take the vault addresses, the covenant IDs and the API only from
+[Status](/overview/status/#addresses), and trust no address that claims to be kUSDT and is not listed there. No
+independent audit has been done ([Audit status](/security/audit-status/)). The software is experimental: bridge only
+what you can afford to lose.
 :::
 
 ## What kUSDT is
@@ -36,7 +37,7 @@ Ethereum or on BNB Chain. kUSDT has 6 decimals, like USDT on Ethereum.
 
 - On Kaspa, kUSDT is a **KCC-20 covenant token**. KCC-20 is the Kaspa convention for fungible tokens. A kUSDT
   balance is an ordinary Kaspa transaction output whose spending rules every Kaspa node checks. kUSDT uses the
-  standard KCC-20 token code unchanged, so wallets that support KCC-20 can read it: kUSDT Wallet, KasWare, Kastle and Kaspire do.
+  standard KCC-20 token code unchanged, so wallets that support KCC-20 can read it: kUSDT Wallet, KasWare, Kastle, Kasanova and Kaspire do.
 - On Ethereum and BNB Chain, one **vault** contract per chain holds the locked USDT.
 - A **bridge** of 5 independent signers connects the two sides. Any 3 of them can approve a mint on Kaspa or a
   payout from a vault, and both sides limit how much can move per day.
@@ -58,7 +59,7 @@ explains the difference.
   <div>
     <div class="n">Step 1</div>
     <div class="h">Get a Kaspa wallet</div>
-    <p>kUSDT works in <a href="/getting-started/wallet/#install">kUSDT Wallet</a>, our browser extension, and in KasWare, Kastle and Kaspire. On a phone, use the Kaspire app.</p>
+    <p>kUSDT works in <a href="/getting-started/wallet/#install">kUSDT Wallet</a>, our browser extension, and in KasWare, Kastle, Kasanova and Kaspire. On a phone, use Kasanova or the Kaspire app.</p>
   </div>
   <div>
     <div class="n">Step 2</div>
@@ -81,31 +82,33 @@ The full flows are in [Bridge USDT in](/getting-started/bridge-in/) and [Redeem 
 
 ## Key numbers
 
-These are the mainnet defaults from the specification, with the values at the launch where they are lower.
+These are the values on mainnet today, as the contracts and the coordinator report them ([Fees](/protocol/fees/), [Limits](/protocol/limits/), [Finality](/protocol/finality/)). Fee and limit changes on the vaults wait 48 hours in the vault owner's queue.
 
 | Item | Value |
 |---|---|
 | Signers | 5; any 3 approve a mint or a payout; 4 unpause, change limits or replace signers on Kaspa |
-| Bridge fee | 0 % each way since 21 November 2026 (0.50 % at the launch), so only the minimum fee; a deposit pays more, up to 2.50 %, while many deposits were made that day ([Fees](/protocol/fees/#the-rising-deposit-fee)) |
+| Bridge fee | 0 % each way since 21 November 2026 (0.50 % at the launch), so only the minimum fee; a deposit pays more, up to 2.50 %, after many deposits on its chain in the last 24 hours ([Fees](/protocol/fees/#the-rising-deposit-fee)) |
 | Minimum fee | 0.10 USDT per deposit; 5 USDT per release on Ethereum, 0.50 USDT on BNB Chain |
-| Deposit size | 10 to 8 000 USDT at the mainnet launch |
-| Kaspa mint allowance | Twice the signers' daily limit, refills fully in 24 hours (100 000 USDT at the mainnet launch) |
-| Vault release allowance | 50 000 USDT per vault at the mainnet launch, refills fully in 24 hours |
+| Deposit size | 10 to 8 000 USDT per deposit |
+| Kaspa mint allowance | 100 000 kUSDT (twice the signers' daily limit of 50 000), refills fully in about 24 hours |
+| Vault release allowance | 50 000 USDT per vault, refills fully in 24 hours |
+| Payout wait | 10 minutes in the vault before every payout |
 | Kaspa hard cap | 1 000 000 000 kUSDT; it can only go down |
 | Pool fee | 0.50 % per swap (0.45 % to liquidity providers, 0.05 % to the protocol) |
+| Time to Kaspa | From BNB Chain usually under a minute; from Ethereum about 15 to 20 minutes, its finality ([Bridge USDT in](/getting-started/bridge-in/#how-long-it-takes)) |
+| Time back from Kaspa | About 13 minutes: Kaspa finality (about 100 seconds), the signers and the 10-minute payout wait. Above 10 000 kUSDT about 20 to 25 minutes ([Redeem kUSDT](/getting-started/redeem/#how-long-it-takes)) |
 
 ## Status
 
 | Part | Status |
 |---|---|
-| Mainnet | Launched on 15 November 2026 from the release `mainnet-v0.9.8-rc.25`; the addresses are on [Status](/overview/status/#addresses). The web app opens at [trestly.io](https://trestly.io) after the final checks |
-| Public testnet | Runs at [testnet.trestly.io](https://testnet.trestly.io) on Kaspa testnet-10, Sepolia and BSC testnet, with test coins, for testing integrations. It ran from 4 November 2026, paused on 14 November and came back that evening ([Test on the public testnet](/getting-started/public-testnet/)) |
+| Mainnet | Launched on 15 November 2026 from the release `mainnet-v0.9.8-rc.25`; the addresses are on [Status](/overview/status/#addresses). The web app is open at [trestly.io](https://trestly.io) |
+| Public testnet | For developers: [testnet.trestly.io](https://testnet.trestly.io) on Kaspa testnet-10, Sepolia and BSC testnet, with test coins. It can be reset or offline without notice ([Test on the public testnet](/getting-started/public-testnet/)) |
 | Signers | 5 independent operators; any 3 approve a mint or a payout, 4 for Kaspa governance |
 | Monitors | Two, and either can pause the bridge ([The monitor](/security/monitor/)) |
 | Vault owner | An AccessManager under a 2-of-3 Safe: 48-hour delays for changes, a 6-hour emergency delay, two cancellers |
 | Internal attack rounds and outside reviews | Done, each finding answered ([Audit status](/security/audit-status/)). None of them is an audit |
-| External audit | Not audited |
-| Legal review | Open |
+| Independent audit | None done |
 
 Details are on the [status page](/overview/status/) and the [roadmap](/reference/roadmap/).
 

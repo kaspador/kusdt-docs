@@ -14,7 +14,7 @@ covenants, the vault, the signers, or the monitor.
 |---|---|
 | Vault accounting | `balance / scale = backing() + feesAccrued` at all times; only `release` and `refund` reduce backing |
 | Monitor and guardian | The [monitor](/security/monitor/) checks INV-1 with each vault read at one block, from its own nodes; on an `inv1` alarm the guardian pauses both vaults, the minter and the pool |
-| Public check | The web app's Reserves page showed it live on the public testnet (4 to 14 November 2026), reading the vaults and the minter itself. The coordinator API's `GET /reserves` reports supply, backing and `healthy`, meaning total backing ≥ minted − released. That is INV-1 only while every payout has a burn behind it: a payout with none lowers both sides alike. The monitor's `release-without-burn` alarm is the check on that, so the page calls the reserves healthy only on the monitor's own healthy answer. On mainnet it is to be published live at launch |
+| Public check | The web app's Reserves page shows it live on mainnet since 15 November 2026 (`https://trestly.io/reserves`), reading the vaults and the minter itself. The coordinator API's `GET /reserves` reports supply, backing and `healthy`, meaning total backing ≥ minted − released. That is INV-1 only while every payout has a burn behind it: a payout with none lowers both sides alike. The monitor's `release-without-burn` alarm is the check on that, so the page calls the reserves healthy only on the monitor's own healthy answer |
 
 No single contract can enforce INV-1, because it spans three chains. The randomized vault test checks the vault's
 part after every step.

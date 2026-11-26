@@ -4,8 +4,8 @@ description: For wallets, exchanges and services with their own keys - identify 
 ---
 
 :::caution[Mainnet, not audited]
-kUSDT launched on mainnet on 15 November 2026, with real USDT. Nothing has been independently audited, and a legal
-review is open ([Audit status](/security/audit-status/)). The mainnet covenant ID, pool ID and API address are
+kUSDT launched on mainnet on 15 November 2026, with real USDT. No independent audit has been done
+([Audit status](/security/audit-status/)). The mainnet covenant ID, pool ID and API address are
 on [Status](/overview/status/#addresses): make them settings, and test on the
 public testnet first ([Test on the public testnet](/getting-started/public-testnet/)).
 :::

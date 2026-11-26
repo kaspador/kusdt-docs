@@ -39,12 +39,13 @@ kUSDT.
 | Where the token rules run | Kaspa's script engine, in every node | The layer 2's own execution environment |
 | Who orders transactions | Kaspa miners, in the block DAG | Defined by the layer 2 |
 | What a transfer is | A Kaspa L1 transaction | A layer-2 transaction |
-| Extra systems trusted for transfers | None beyond Kaspa | The layer 2 and its link to Kaspa |
+| Extra systems trusted for transfers | None beyond Kaspa and the covenant code | The layer 2 and its link to Kaspa |
 
 ## What L1 does not change
 
-Being on L1 makes kUSDT *transfers* as secure as Kaspa itself. It does not remove the trust in the **bridge**
-that connects Kaspa to Ethereum and BNB Chain. Kaspa nodes cannot see Ethereum or BNB Chain, so a federation of
+Being on L1 means every Kaspa node checks kUSDT *transfers* against the covenant code, with no other system in
+between. It does not make kUSDT as safe as KAS: the covenant code is not audited, and L1 does not remove the trust in
+the **bridge** that connects Kaspa to Ethereum and BNB Chain. Kaspa nodes cannot see Ethereum or BNB Chain, so a federation of
 5 signers attests to deposits and burns. The [trust model](/security/trust-model/) describes what that
 federation can and cannot do, and [Known limits](/security/known-limits/) describes the planned upgrade to
 zero-knowledge light-client verification.

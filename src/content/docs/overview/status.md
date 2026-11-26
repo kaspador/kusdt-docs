@@ -3,14 +3,15 @@ title: Status
 description: What exists today, what is tested, and what is not built yet.
 ---
 
-As of 18 November 2026. kUSDT **launched on mainnet on 15 November 2026** (Kaspa, Ethereum and BNB Chain), from
-the release `mainnet-v0.9.8-rc.25`. The contracts are deployed and their addresses are [below](#addresses). The
-bridge is open: the web app (Bridge, Swap, Pool, Reserves) runs at [trestly.io](https://trestly.io). The public testnet runs at [testnet.trestly.io](https://testnet.trestly.io), from the
-same release, for developers and integrators to test against. It ran from 4 November 2026, paused on 14 November
-and came back that evening ([Test on the public testnet](/getting-started/public-testnet/)).
+As of 26 November 2026. kUSDT has been **live on mainnet since 15 November 2026** (Kaspa, Ethereum and BNB Chain),
+launched from the release `mainnet-v0.9.8-rc.25`. The contracts are deployed and their addresses are
+[below](#addresses). The bridge is open to anyone: the web app (Bridge, Swap, Pool, Reserves) runs at
+[trestly.io](https://trestly.io), and deposits and payouts have run since the launch. The public testnet at
+[testnet.trestly.io](https://testnet.trestly.io) is a tool for developers and integrators, with test coins only; it
+can be reset or offline without notice ([Test on the public testnet](/getting-started/public-testnet/)).
 
 :::danger[Not audited]
-No independent audit has been done, and the legal review is still open. Internal attack rounds and outside
+No independent audit has been done. Internal attack rounds and outside
 reviews have taken place ([Audit status](/security/audit-status/)), but none of them is an audit. The open items
 are on the [mainnet checklist](/security/mainnet-checklist/). Bridge only what you can afford to lose.
 :::
@@ -27,8 +28,8 @@ are on the [mainnet checklist](/security/mainnet-checklist/). Bridge only what y
 | Transaction builders | Rust CLI (`kusdt-tx`) and WebAssembly | Written | The simnet run uses them |
 | Signer and coordinator services | Off-chain | Written | The local end-to-end run (below) |
 | Monitor and guardian service | Off-chain | Written | Caught and paused a forged mint in the local end-to-end run (below) |
-| Web app | Browser | Built (`bridge/web`); on the public testnet at [testnet.trestly.io](https://testnet.trestly.io) since 4 November 2026; on mainnet at [trestly.io](https://trestly.io) when the bridge opens | 249 unit tests, end-to-end tests on the live stack, and a suite driving the real wallet extension |
-| Wallet extension | Browser | Built (`wallet/extension`), tested against the local stack and on the public testnet. Its mainnet version, 1.0.2, is out ([Install](/getting-started/wallet/#install)) | 227 unit tests, simnet and smoke suites, and tests against the live stack. Its page interface is specified ([Wallet provider](/protocol/wallet-provider/)) |
+| Web app | Browser | Built (`bridge/web`); on the public testnet at [testnet.trestly.io](https://testnet.trestly.io) since 4 November 2026; on mainnet at [trestly.io](https://trestly.io) since 15 November 2026 | 490 unit tests (26 November 2026), end-to-end tests on the live stack, and a suite driving the real wallet extension |
+| Wallet extension | Browser | Built (`wallet/extension`), tested against the local stack and on the public testnet. Its mainnet version is in the Chrome Web Store ([Install](/getting-started/wallet/#install)) | 607 unit tests (26 November 2026), simnet and smoke suites, and tests against the live stack. Its page interface is specified ([Wallet provider](/protocol/wallet-provider/)) |
 | Refunds | Services and vault | Working | `local:load`: a deposit skipped and refunded 14.5 USDT |
 | Mainnet fork rehearsal | Forks of Ethereum and BNB Chain | Passed | The vault against the real USDT and BSC-USD |
 | Internal security review | Money paths | Done, fixes applied | See [Audit status](/security/audit-status/) |
@@ -36,11 +37,11 @@ are on the [mainnet checklist](/security/mainnet-checklist/). Bridge only what y
 | Vault owner: AccessManager under a Safe | Ethereum, BNB Chain | Built and rehearsed; each mainnet vault is owned this way (a 2-of-3 Safe, 48-hour delays, a 6-hour emergency delay, two cancellers). The testnet vaults kept a plain owner | 17 Hardhat tests; `mainnet:rehearse` |
 | Mainnet packages: signer, coordinator, monitor, deployer, web app | Off-chain | Built; on mainnet since 15 November 2026, from `mainnet-v0.9.8-rc.25` | `mainnet:rehearse` on forks and simnet, 49 checks; `local:rotate`, 16 checks |
 | Signer keys in an HSM or KMS | Off-chain | Built, as an option | See [Operations](/developers/operations/#signer-keys-in-an-hsm-or-kms) |
-| Proof of reserves | Browser | The web app's Reserves page: on the public testnet since 4 November 2026; on mainnet when the bridge opens | Reads the vaults and the minter itself, next to `GET /reserves` and the monitor's check |
+| Proof of reserves | Browser | The web app's Reserves page, live on mainnet at [trestly.io/reserves](https://trestly.io/reserves) since 15 November 2026 | Reads the vaults and the minter itself, next to `GET /reserves` and the monitor's check |
 | Reproducible covenant bytecode | CI | Built | `tools/check-artifacts.mjs` and a CI job recompile and compare, byte for byte |
 | Outside reviews | Code and services | Four so far, each finding answered. Not an audit | See [Audit status](/security/audit-status/) |
-| Public testnet | TN10, Sepolia, BSC testnet | Running at [testnet.trestly.io](https://testnet.trestly.io) since 4 November 2026 (paused on 14 November, back that evening), for testing integrations ([Test on the public testnet](/getting-started/public-testnet/)) | `testnet:e2e` passed: deposits on both chains minted on TN10, 20 kUSDT redeemed to BSC testnet (19.5 USDT paid), the pool opened and a swap, and a burn to a blacklisted address refused, held, then paid once unblocked. It ran on one test host in isolated containers (see [Operations](/developers/operations/#the-testnet-deployment)) |
-| Mainnet deployment | Kaspa, Ethereum, BNB Chain | Deployed on 15 November 2026 from `mainnet-v0.9.8-rc.25`; the bridge is open | Addresses [below](#addresses), with the contracts' source verified on Etherscan and BscScan. See the [mainnet checklist](/security/mainnet-checklist/) |
+| Public testnet | TN10, Sepolia, BSC testnet | Running at [testnet.trestly.io](https://testnet.trestly.io) for developers since 4 November 2026; it has been offline at times and can be reset ([Test on the public testnet](/getting-started/public-testnet/)) | `testnet:e2e` passed: deposits on both chains minted on TN10, 20 kUSDT redeemed to BSC testnet (19.5 USDT paid), the pool opened and a swap, and a burn to a blacklisted address refused, held, then paid once unblocked. It ran on one test host in isolated containers (see [Operations](/developers/operations/#the-testnet-deployment)) |
+| Mainnet deployment | Kaspa, Ethereum, BNB Chain | Deployed on 15 November 2026 from `mainnet-v0.9.8-rc.25`; the bridge has been open since | Addresses [below](#addresses), with the contracts' source verified on Etherscan and BscScan. See the [mainnet checklist](/security/mainnet-checklist/) |
 | Signer operators | Mainnet | Five independent operators; any 3 approve a mint or a payout, 4 for Kaspa governance | The [mainnet checklist](/security/mainnet-checklist/), item 1 |
 
 ## What the simnet run shows
@@ -105,6 +106,8 @@ The same addresses on both chains. Each contract's source is verified on the blo
 | Its owner (`KusdtAccessManager`) | [`0xDD55cfaf862AD64259b41a96b47927A3c2f8E2DB`](https://etherscan.io/address/0xDD55cfaf862AD64259b41a96b47927A3c2f8E2DB#code) | [`0xDD55cfaf862AD64259b41a96b47927A3c2f8E2DB`](https://bscscan.com/address/0xDD55cfaf862AD64259b41a96b47927A3c2f8E2DB#code) |
 | The manager's admin (a 2-of-3 Safe) | `0x69AD98869983757828841c89fd25dCEF440749b1` | `0x69AD98869983757828841c89fd25dCEF440749b1` |
 | Guardian (the monitors' pause) | `0x5F3dAF6Da89cd5B5F52C3f4218CCE796E2865d6A` | `0x5F3dAF6Da89cd5B5F52C3f4218CCE796E2865d6A` |
+| Buy contract ([`BuyForwarderFactory`](/contracts/buy-forwarder/)), Ethereum only; source matched on Sourcify | [`0x9d9D5d596d9157b00317FCa7faCcb885DD3fAa60`](https://etherscan.io/address/0x9d9D5d596d9157b00317FCa7faCcb885DD3fAa60) | none |
+| Buy gas wallet (the contract's `feeTo`) | `0xc1f8944a5136BBd7168634FBa9b5DBB07DA9187d` | none |
 
 ### The API and the launch record
 

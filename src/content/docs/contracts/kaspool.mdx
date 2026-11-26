@@ -127,7 +127,7 @@ off-chain can stop such a dump. The pool limits it on-chain instead.
 | Used | `window_out`: the **net** KAS out so far, sells less buys. Only claimed time and real buys lower a positive count, and a withdrawal that shrinks the pool cuts it to two of the new caps, which gives no room. Negative after net buying, at most one cap |
 | Reference | `window_ref` rises only with claimed time, by at most its own size per window. Liquidity added to inflate the cap and withdrawn again earns nothing; a large genuine deposit lifts the cap by about doubling an hour |
 | Refill | One cap per `window_len` DAA (36 000, an hour at 10 BPS): `window_out` moves toward zero by `elapsed × cap ÷ window_len`, stopping at zero. Idle time never fills it past one cap |
-| Buys | Never capped. Each buy gives sells back the KAS it added to the reserve, at most one cap of credit. If that KAS is then withdrawn, the room goes with it. The credit does not fade with time alone: it falls only as a spend claims time (or a sell or a withdrawal uses it), so after a quiet period a sell that claims age 0 still has all of it on top of a whole cap (below) |
+| Buys | Never capped. Each buy gives sells back the KAS it added to the reserve, at most one cap of credit. If that KAS is then withdrawn, the room goes with it. The credit does not fade with time alone. Credit from a buy that took the count below zero falls as a spend claims time; credit from a buy that only cancelled earlier sells (the count back at zero, not below) does not fall at all until a sell or a withdrawal uses it, and a withdrawal then counts it as KAS out (known limits). So after a quiet period a sell that claims age 0 still has all of it on top of a whole cap (below) |
 | Clock | Every public entry (buy, sell, add, remove, tick) names `age_daa`, the DAA since the pool UTXO it spends was accepted, at most two windows. Its pool input's sequence must be exactly that (`OP_CHECKSEQUENCEVERIFY`, and `require_settled_inputs` since rc.22), and consensus holds a relative lock against the UTXO's real age, so the clock can't run ahead of real time. An age above 0 is claimed only on a pool UTXO already in a block. Every pool transaction makes a new UTXO of age zero, so claiming less only gives less room, except while buys have left the count below zero: then claiming less keeps more of their credit (below) |
 | Shortest claim | While more than half of the cap is in use (`window_out` above half of the cap on the stored `window_ref`), every public entry claims at least `window_len ÷ 720`: 50 DAA, about 5 seconds. So nobody can spend the pool more often than that, every spend refills at least that much, and the count falls back to half a cap at the full rate. At or below half, sells have at least half a cap of room and a spend may claim nothing. A withdrawal while the pool is paused needs no minimum. A tick always claims at least 50 DAA. `init`, `collect`, `pause`, `unpause` and `set_keys` claim no age: the first comes before any window, the others take the admin's or the guardian's key |
 | Bound | At one moment: at most one cap of the reference net of buys, plus any credit, whatever sequence of buys, sells, adds and removes is used: up to two caps, after buys that left a cap of credit. Over any time *t*: about `cap + credit + cap × t ÷ window_len`, with `cap` on the largest reference in that time. Credit is at most one cap and comes only from real buys |
@@ -260,8 +260,8 @@ signed offline. Until that deposit only the admin and the guardian can spend it.
 | `add` | Adds `kas_in` and `tokens_in` for `shares` new shares, with `shares × X ≤ kas_in × S` and `shares × Y ≤ tokens_in × S`. The depositor gets a new Position |
 | `remove` | Burns a Position (its owner signs) for at most its share: `kas_out × S ≤ shares × X` and `tokens_out × S ≤ shares × Y`. At least 1 000 shares must remain, and both reserves stay above zero |
 
-`init` checks no key: whoever makes the first deposit into a new pool sets its starting price. Adding liquidity
-pays no fee. A Position can change hands with its owner's signature (`Position.transfer`).
+`init` takes the admin's signature: the admin's first deposit into a new pool sets its starting price. Adding
+liquidity pays no fee. A Position can change hands with its owner's signature (`Position.transfer`).
 
 ### Why `MIN_LIQUIDITY`
 
@@ -338,7 +338,7 @@ u64::MAX, which reads as -1. So any pool transaction a node accepts is one a blo
 
 The admin can take only the accrued protocol fees, resume a paused pool and hand the keys over; it cannot touch
 X, Y, any position or the circuit breaker.
-Before mainnet, the operator holds the admin key offline ([mainnet checklist](/security/mainnet-checklist/), item 7).
+The specification asks the operator to hold the admin key offline ([mainnet checklist](/security/mainnet-checklist/), item 7, still open there).
 
 ## Tests
 

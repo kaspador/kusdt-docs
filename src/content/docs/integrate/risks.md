@@ -5,7 +5,7 @@ description: What an integrator should tell users about kUSDT and the bridge bef
 
 :::caution[Mainnet, not audited]
 kUSDT launched on mainnet (Kaspa mainnet, Ethereum and BNB Chain) on 15 November 2026, with real USDT. The
-deployment's vaults, covenant ID, pool ID and API address are on [Status](/overview/status/#addresses). Nothing has been independently audited, and a legal review is open
+deployment's vaults, covenant ID, pool ID and API address are on [Status](/overview/status/#addresses). No independent audit has been done
 ([Audit status](/security/audit-status/)). To test first, use the public testnet at
 [testnet.trestly.io](https://testnet.trestly.io) ([Test on the public testnet](/getting-started/public-testnet/)).
 :::
@@ -25,7 +25,7 @@ security pages are the full account, and they change as the project does: link t
 
 - **Not audited.** kUSDT is on mainnet with real USDT, and no part of it has had an independent audit: not the
   Kaspa covenants, not the vault, not the transaction builders. Internal and outside reviews are not audits. An
-  independent audit and a legal review are open items of the [mainnet checklist](/security/mainnet-checklist/).
+  independent audit is an open item of the [mainnet checklist](/security/mainnet-checklist/).
 - **Real money.** From 15 November 2026 kUSDT runs on Kaspa mainnet, Ethereum and BNB Chain. A mistake costs real
   USDT. Try your flow first with test coins on the public testnet at
   [testnet.trestly.io](https://testnet.trestly.io) ([Test on the public testnet](/getting-started/public-testnet/)).
@@ -50,16 +50,22 @@ security pages are the full account, and they change as the project does: link t
 - **USDT sent straight to a vault is lost.** Only the vault's deposit function bridges
   ([Known limits](/security/known-limits/#usdt-sent-straight-to-a-vault-is-lost)).
 - **The bridge can be paused and can wait.** The guardian pauses the vaults, the minter and the pool on any alarm.
-  Every payout waits 10 minutes in the vault before it is sent, and mints and payouts also wait when the daily
-  limit (50 000 kUSDT per 24 hours at the launch) is used up
+  Every payout waits 10 minutes in the vault before it is sent, and mints and payouts also wait when the signers'
+  daily limit (50 000 kUSDT of each per 24 hours) is used up
   ([Guardian and pause](/security/guardian/),
   [The daily limit can be used up by one party](/security/known-limits/#the-daily-limit-can-be-used-up-by-one-party)).
 - **The pool caps sells and can be paused.** Sells may take at most 10 % of the pool's KAS per hour, net of buys; a
   paused pool takes no swaps ([The pool caps sells](/security/known-limits/#the-pool-caps-sells),
   [The pool can be paused](/security/known-limits/#the-pool-can-be-paused)).
-- **Fees and KAS.** Bridging costs a fee each way, swaps cost 0.50 %, and every Kaspa transaction pays a network fee.
+- **Fees and KAS.** Bridging costs a fee each way (today 0.10 USDT per deposit, more after many deposits in a day;
+  5 USDT per payout on Ethereum, 0.50 USDT on BNB Chain), swaps cost 0.50 %, and every Kaspa transaction pays a network fee.
   A burn output locks 0.3 KAS for good ([Fees](/protocol/fees/),
   [Burns lock KAS too](/security/known-limits/#burns-lock-kas-too)).
+- **Buying with a card adds Stripe and the Buy service.** Stripe sells the USDC under its own terms and identity
+  checks, only where it sells and where the Terms let Buy be offered (not the United States). The Buy contract was
+  reviewed with attack rounds on a copy of Ethereum mainnet but has no independent audit; USDC or USDT sent straight
+  to a deposit address stays there; the network fee is an estimate, capped at what the buyer signed
+  ([Buy with card](/security/known-limits/#buy-with-card)).
 
 ## Your own part
 

@@ -28,7 +28,7 @@ rest (the services, the deployment packages and the runbooks) is shared with the
 | `bridge/web` | The web app (Trestly): React and Vite; unit and end-to-end tests |
 | `docs/` | This site |
 | `deploy/` | The services image, the testnet compose and Caddy files, the runbook, and the `mainnet-*` packages |
-| `deployments/` | The deployed addresses (`testnet.json`) |
+| `deployments/` | The deployed addresses and launch records (`mainnet.json`, `testnet.json`) |
 | `tools/check-artifacts.mjs` | Checks the covenant bytecode's sources and artifacts against `bridge/kaspa/artifacts/PROVENANCE.json` |
 | `.github/workflows/artifacts.yml` | The CI job that recompiles the covenants and the WebAssembly core and compares them |
 | `tools/rust.sh` | Runs any Rust command in the pinned container |

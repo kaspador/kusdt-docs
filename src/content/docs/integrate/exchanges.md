@@ -5,7 +5,7 @@ description: Crediting kUSDT deposits on Kaspa, sending kUSDT out, checking the 
 
 :::caution[Mainnet, not audited]
 kUSDT launched on mainnet (Kaspa mainnet, Ethereum and BNB Chain) on 15 November 2026, with real USDT. The
-deployment's vaults, covenant ID, pool ID and API address are on [Status](/overview/status/#addresses). Nothing has been independently audited, and a legal review is open
+deployment's vaults, covenant ID, pool ID and API address are on [Status](/overview/status/#addresses). No independent audit has been done
 ([Audit status](/security/audit-status/)). To test first, use the public testnet at
 [testnet.trestly.io](https://testnet.trestly.io) ([Test on the public testnet](/getting-started/public-testnet/)).
 :::
@@ -57,6 +57,22 @@ withdrawal, say) is lost. Only the vault's `deposit` bridges
 ([Known limits](/security/known-limits/#usdt-sent-straight-to-a-vault-is-lost)). Send users to the web app or
 kUSDT Wallet instead ([Websites and apps](/integrate/websites/)).
 
+## Card purchases
+
+A [card purchase](/getting-started/buy-with-card/) is an ordinary deposit into the Ethereum vault, and its kUSDT is
+an ordinary mint on Kaspa: if a user buys with your Kaspa deposit address as the recipient, credit it like any other
+kUSDT deposit (above). What differs is on Ethereum, if you index the vault:
+
+- **The depositor is a contract.** The vault's deposit is made by a deposit address made for the buyer (a
+  `BuyForwarder`, created by the [Buy contract](/contracts/buy-forwarder/) at a CREATE2 address from the buyer's Kaspa
+  key and two fee caps), not by the buyer's wallet. The Buy contract's `Forwarded` event, in the same transaction, links
+  that deposit address to the Kaspa key, the USDC that came in and the vault's deposit nonce.
+- **A refund goes back to the buyer through it.** If the vault refunds such a deposit, it pays the deposit address
+  (the deposit's sender, as for any refund); the Buy contract's `returnRefund` then sends it on to the buyer's own
+  Ethereum wallet as USDT ([Refunds](/protocol/refunds/#card-purchases)). Nothing is asked of you.
+- **Never send to a deposit address.** USDC or USDT sent to one directly, not through the Buy contract, stays there for
+  good. Tell users who withdraw from your exchange to bridge through the web app or kUSDT Wallet.
+
 ## Checking the reserves and the bridge's health
 
 Before you take kUSDT, and while you hold it:
@@ -65,7 +81,7 @@ Before you take kUSDT, and while you hold it:
 |---|---|---|
 | Each monitor's signal | `GET /api/v1/signal` at each monitor's address on [Status: Addresses](/overview/status/#addresses) | `ok` is true, on both |
 | The coordinator's reserves | `GET /reserves` on the API | `healthy` is true: backing ≥ minted − released (INV-1) |
-| Proof of reserves, read in your browser | The web app's Reserves page (`https://trestly.io/reserves`, once the bridge opens) | It reads the vaults and the minter itself, next to `GET /reserves` |
+| Proof of reserves, read in your browser | The web app's Reserves page (`https://trestly.io/reserves`) | It reads the vaults and the minter itself, next to `GET /reserves` |
 | On-chain flags | The minter's `paused` flag, each vault's `paused()`, the pool's `paused` ([how to read them](/integrate/developer-guide/#is-the-bridge-paused)) | All false |
 | The same flags, from the API | `GET /status` (each vault's `paused`, the minter's state) and `GET /pool` (`paused`) | All false, and the same as on chain |
 

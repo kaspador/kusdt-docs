@@ -9,10 +9,10 @@ Bridging in turns USDT on Ethereum, or BSC-USD on BNB Chain, into kUSDT on Kaspa
 vault on that chain. After the deposit is final, the bridge signers approve it and kUSDT is created at your
 Kaspa address.
 
-:::caution[Mainnet, launch in progress, not audited]
-kUSDT launched on mainnet on 15 November 2026. The web app is [trestly.io](https://trestly.io); the bridge opens there
-after the final checks, so wait for it before you deposit. The vault addresses are on
-[Status](/overview/status/#addresses): send USDT to no address that is not listed there.
+:::caution[Mainnet, not audited]
+kUSDT launched on mainnet on 15 November 2026, and the bridge is open at [trestly.io](https://trestly.io).
+[Status](/overview/status/) says how it stands now, and has the vault addresses: send USDT to no address that is
+not listed there.
 No independent audit has been done ([Audit status](/security/audit-status/)). Bridge only what you can afford to
 lose.
 :::
@@ -21,9 +21,9 @@ lose.
 
 | Item | Why |
 |---|---|
-| USDT on Ethereum, or BSC-USD on BNB Chain | The amount you bridge, between 10 and 8 000 USDT per deposit at the launch (see [Limits](/protocol/limits/#at-the-mainnet-launch)) |
+| USDT on Ethereum, or BSC-USD on BNB Chain | The amount you bridge, between 10 and 8 000 USDT per deposit (see [Limits](/protocol/limits/#at-the-mainnet-launch)) |
 | An EVM wallet with some ETH or BNB: MetaMask, or a phone wallet through WalletConnect | To pay gas for two transactions: approve and deposit |
-| Your Kaspa wallet's address | Where your kUSDT will arrive: a normal (Schnorr) address, `kaspa:q…`, the one your wallet shows: [kUSDT Wallet](/getting-started/wallet/), KasWare, Kastle or Kaspire. The web app takes no other kind. It refuses a script address (`kaspa:p…`, which is also where an explorer shows each kUSDT coin) and an ECDSA address, because no wallet here can move or redeem kUSDT from either, and an address whose key is no point of the curve, which nothing could ever spend from (since run 21 round 2) |
+| Your Kaspa wallet's address | Where your kUSDT will arrive: a normal (Schnorr) address, `kaspa:q…`, the one your wallet shows: [kUSDT Wallet](/getting-started/wallet/), KasWare, Kastle, Kasanova or Kaspire. The web app takes no other kind. It refuses a script address (`kaspa:p…`, which is also where an explorer shows each kUSDT coin) and an ECDSA address, because no wallet here can move or redeem kUSDT from either, and an address whose key is no point of the curve, which nothing could ever spend from (since run 21 round 2) |
 
 The vaults hold the real tokens: USDT on Ethereum, `0xdAC17F958D2ee523a2206206994597C13D831ec7` (6 decimals),
 and BSC-USD on BNB Chain, `0x55d398326f99059fF775485246999027B3197955` (18 decimals).
@@ -76,19 +76,20 @@ rising rate on the last 1 750, which go in above half the meter: 6.125 USDT in a
 
 **When the day's deposits have filled the meter past half, the fee is higher.** With the mainnet values, the
 deposit fee rises with the deposits made on that chain in the last 24 hours. Each vault keeps a meter of them,
-12 500 USDT at the launch (a quarter of the signers' daily limit). The part of a deposit that goes in while the
+12 500 USDT (a quarter of the signers' daily limit). The part of a deposit that goes in while the
 meter is under half full pays the plain rate, 0 % since 21 November 2026. From half full the rate rises in a
 straight line, to 2.50 % when the meter is full. So 8 000 USDT pays 36.125 USDT (0.45 %) with 2 500 USDT already in
 the meter, and 121.875 USDT (1.52 %) with 6 250. The meter drains over a
 day, so the fee comes back down by itself. The rule and more examples are on
 [Fees](/protocol/fees/#the-rising-deposit-fee). Bridging back never pays more than the flat fee.
 
-- **The page shows the fee you would pay now.** When the day's deposits have raised it, it says so, and names the
-  usual fee.
-- **You get what you were shown, or nothing is sent.** Someone else's deposit can land just before yours and raise
-  your fee a little. The web app and the wallet tell the vault the least kUSDT you accept: what they showed you,
-  less a quarter of a percent of the deposit. If the fee has risen by more, the vault refuses the deposit and takes
-  no USDT (you pay only the gas of the failed transaction). The web app also reads the fee again right before you
+- **The page shows the fee you would pay now.** When the rising fee applies, it says so, names the usual fee, and
+  says whether the day's deposits raised it or your deposit is large enough to reach it on its own.
+- **You get at least what you were shown, less 0.25 % of the deposit, or nothing is sent.** Someone else's deposit
+  can land just before yours and raise your fee a little. The web app and the wallet tell the vault the least kUSDT
+  you accept: what they showed you, less a quarter of a percent of the deposit. A 100 USDT deposit shown as
+  99.90 kUSDT mints 99.90 unless the fee moved, and never less than 99.65. If the fee has risen by more, the vault
+  refuses the deposit and takes no USDT (you pay only the gas of the failed transaction). The web app also reads the fee again right before you
   sign, and if it has moved too far it sends nothing and shows the new figures.
 
 Your new kUSDT state also carries 1.5 KAS (the deployment's token value). Kaspa requires every output
@@ -99,12 +100,20 @@ your token UTXO and travels with the token when you spend it.
 ## How long it takes
 
 The wait is mostly the source chain's finality. After that, the signers, the coordinator and a Kaspa
-confirmation add a short delay. A busy day can add more: minting draws on an allowance of 100 000 USDT at the launch that
-refills over 24 hours, and a deposit waits if the allowance is used up. See [Limits](/protocol/limits/).
+confirmation add under a minute.
+
+| From | Usually |
+|---|---|
+| BNB Chain | Under a minute: its finalized block is seconds behind its head |
+| Ethereum | About 15 to 20 minutes: its finalized block is two epochs, about 13 to 15 minutes, behind its head |
+
+The web app shows this estimate before you send, and the time left while it follows the deposit. A busy day can
+add more: minting draws on an allowance of 100 000 kUSDT that refills over 24 hours, and the signers sign at most
+50 000 kUSDT of mints in 24 hours, so a deposit waits if either is used up. See [Limits](/protocol/limits/).
 
 ## If something goes wrong
 
-- **The deposit reverts.** Nothing is taken. Common causes: an amount outside 10 to 8 000 USDT (the launch limits), a missing
+- **The deposit reverts.** Nothing is taken. Common causes: an amount outside 10 to 8 000 USDT, a missing
   approval, the vault being paused, or a fee that rose past what you were shown (`MintedBelowMinimum`): look at the
   new figures and try again.
 - **The deposit is never minted.** Deposits are minted strictly in nonce order. If a deposit can never be

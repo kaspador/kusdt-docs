@@ -5,7 +5,7 @@ description: How a Kaspa wallet shows and sends kUSDT, how a site talks to kUSDT
 
 :::caution[Mainnet, not audited]
 kUSDT launched on mainnet (Kaspa mainnet, Ethereum and BNB Chain) on 15 November 2026, with real USDT. The
-deployment's vaults, covenant ID, pool ID and API address are on [Status](/overview/status/#addresses). Nothing has been independently audited, and a legal review is open
+deployment's vaults, covenant ID, pool ID and API address are on [Status](/overview/status/#addresses). No independent audit has been done
 ([Audit status](/security/audit-status/)). To test first, use the public testnet at
 [testnet.trestly.io](https://testnet.trestly.io) ([Test on the public testnet](/getting-started/public-testnet/)).
 :::
@@ -75,7 +75,7 @@ submits it. The page never sees a key. Methods, errors and events: [Wallet provi
 kUSDT Wallet's mainnet version is 1.0.2 ([Install](/getting-started/wallet/#install)).
 On the EVM side, the web app works with MetaMask and WalletConnect.
 
-## How KasWare, Kastle and Kaspire sign for the web app
+## How KasWare, Kastle, Kasanova and Kaspire sign for the web app
 
 The page builds each kUSDT transaction with kUSDT Wallet's engine (the same pool checks, coins, fees and output checks)
 and asks the wallet to sign only the user's inputs, with SIGHASH_ALL. The engine builds on a stand-in key. Before
@@ -92,6 +92,10 @@ is the transaction kUSDT Wallet builds for that address, but for the signatures:
 - **Kastle** (2.62.2 or later): `kastle.signTx(networkId, txJson, [{ inputIndex, signType: "All" }])` for the same
   inputs, each option naming no script, so each answer is the same 65-byte push and the page places it the same way.
   Kastle opens a site's covenant transaction only once it can tell which of the wallet's KCC-20 tokens leave.
+- **Kasanova** (in-app browser with KCC-20 signing support): `signTrestlyPskt` from `@kasanovaio/dapp-sdk`, which calls
+  `window.kasanova.signPskt` with `signInputs` (SIGHASH_ALL) and the transaction's final `tokenOutputs`,
+  `positionOutputs`, `poolOutputs` and any spent `positionInputs` so Kasanova can verify every covenant state change
+  and display the amounts and fee. Each answer is the same 65-byte push and the page places it the same way.
 - **Kaspire** (extension, or the Android app over WalletConnect): `signPskt` for plain coins, and for kUSDT states and
   positions its script-aware form (`scripts` with `ordered-args`), which builds the input's script itself.
 

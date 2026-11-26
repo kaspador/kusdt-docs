@@ -127,6 +127,9 @@ token.balanceOf(vault) / scale = backing() + feesAccrued
 `releaseCancelled(redeemId)`, `refundCancelled(nonce)`, `surgeFeeBps`, `surgeCapacity`, `depositMeter`,
 `depositMeterAt`, `depositMeterNow()`, `depositFeeOf`, `releaseFeeOf`, `domainSeparator()`, `releaseDigest`, `refundDigest`, `redeemIdOf`, `scale`, `tokenDecimals`.
 
+`isRefunded(nonce)` is true from the moment a refund is **queued**, and false again if the owner cancels it. A refund
+that was paid is `isRefunded(nonce)` with `pendingRefunds(nonce).recipient` zero, or the `Refunded` event.
+
 ## Default parameters
 
 | Parameter | Ethereum | BNB Chain |

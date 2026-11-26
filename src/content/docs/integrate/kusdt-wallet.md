@@ -4,8 +4,8 @@ description: Detect kUSDT Wallet, connect, read KAS and kUSDT balances, ask for 
 ---
 
 :::caution[Mainnet, not audited]
-kUSDT launched on mainnet on 15 November 2026, with real USDT. Nothing has been independently audited, and a legal
-review is open ([Audit status](/security/audit-status/)). Build and test your page against the public testnet first
+kUSDT launched on mainnet on 15 November 2026, with real USDT. No independent audit has been done
+([Audit status](/security/audit-status/)). Build and test your page against the public testnet first
 ([Test on the public testnet](/getting-started/public-testnet/)).
 :::
 
@@ -101,8 +101,9 @@ says: the site will see this address and the KAS and kUSDT balances, and can ask
 opens the window again. A connected site gets its address at once. A locked wallet asks for the password first, then
 answers with no new approval.
 
-A wallet that has not accepted the current Terms of Service shows them first. Until it has, every method but
-`kaspa_getNetwork` is answered `4100` with a message that says so.
+A wallet that has not accepted the current Terms of Service shows them first: `kaspa_requestAccounts` opens the
+window with the terms, then the request. Until they are accepted, every other method but `kaspa_getNetwork` is
+answered `4100` with a message that says so.
 
 ## 4. Read balances
 

@@ -61,7 +61,7 @@ mainnet release candidates since commit `1e3f969` (the current one is `mainnet-v
 | 9 | One token, two vaults | Rebalancing through the bridge's own paths ([Rebalancing the vaults](/developers/operations/#rebalancing-the-vaults)) |
 | 10 | Small redemptions lose KAS and can be lost entirely | True of hand-built transactions; the wallet and the web app refuse a burn at or below the fee and warn above 20 % |
 | 11 | Round trips can use up the pool's sell room | Fixed: the circuit breaker counts the net flow ([KasPool](/contracts/kaspool/#why-it-counts-the-net-flow)) |
-| 12 | A burn to a blacklisted address is held indefinitely | Intended, decided on 4 November 2026: a redirect power would be a new theft path and would help a blocked party evade the block. The legal review should confirm it |
+| 12 | A burn to a blacklisted address is held indefinitely | Intended, decided on 4 November 2026: a redirect power would be a new theft path and would help a blocked party evade the block |
 
 ## Outside source review of the services (5 November 2026)
 
@@ -574,8 +574,8 @@ See the [attack vectors](/security/threat-model/#attack-vectors) for the whole b
 
 ## What the audits must cover
 
-The [mainnet checklist](/security/mainnet-checklist/) lists external audits as still open: kUSDT launches without
-them. They must cover:
+The [mainnet checklist](/security/mainnet-checklist/) lists external audits as still open: kUSDT launched without
+them, on 15 November 2026. They must cover:
 
 - `BridgeMint` and `KasPool`, including the SilverScript the Argent compiler generates from them;
 - the vault.

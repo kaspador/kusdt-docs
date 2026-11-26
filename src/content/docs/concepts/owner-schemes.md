@@ -48,3 +48,9 @@ KasPool has two kinds of UTXO in its family, `Pool` and `Position`. Without care
 only a `Position` would still count as the pool taking part, and could move the pool's kUSDT reserve. KasPool
 closes this: every entry that does not check the kUSDT family refuses any kUSDT input. See
 [KasPool](/contracts/kaspool/#why-every-entry-guards-the-reserve).
+
+Only the reserve is protected this way: the pool checks its exact amount. **Any other kUSDT state owned by the pool's
+covenant ID is anyone's**: a `sell` or an `add` can spend it as its payer or provider, with the pool taking part, and
+send its change wherever the sender names. A state owned by **kUSDT's own covenant ID** is anyone's in any transfer:
+every kUSDT state is itself an input of that family. Never send kUSDT to either ID. The vaults take owner scheme `0x04`,
+so a deposit made by calling a vault directly could do it; the web app's Bridge form takes Schnorr addresses only.

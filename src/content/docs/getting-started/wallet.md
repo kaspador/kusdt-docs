@@ -3,7 +3,7 @@ title: The wallet
 description: The kUSDT wallet extension, what it does, how it verifies what it shows, and how to hold kUSDT in any KCC-20 wallet.
 ---
 
-kUSDT Wallet is a browser extension (Manifest V3) in `wallet/extension`. It is built and tested against the local stack, and it runs on the public testnet at [testnet.trestly.io](https://testnet.trestly.io). Its **mainnet version, 1.0.0**, is in the [Chrome Web Store](https://chromewebstore.google.com/detail/kusdt-wallet/nnncenjlgkigbhjhhkbbmnnofbefenob) since 17 November 2026 ([Install](#install)).
+kUSDT Wallet is a browser extension (Manifest V3) in `wallet/extension`. It is built and tested against the local stack, and it runs on the public testnet at [testnet.trestly.io](https://testnet.trestly.io). Its mainnet version is in the [Chrome Web Store](https://chromewebstore.google.com/detail/kusdt-wallet/nnncenjlgkigbhjhhkbbmnnofbefenob) since 17 November 2026: 1.0.0 then, **1.0.2** now ([Install](#install)).
 
 ## Install
 
@@ -22,10 +22,10 @@ To test, the testnet build is at
 with a `.sha256` beside it. Load it in Chrome with developer mode, "Load unpacked". It works with test coins only;
 never put a recovery phrase that holds real KAS into it ([Test on the public testnet](/getting-started/public-testnet/)).
 
-**Which wallets work with kUSDT.** kUSDT Wallet, KasWare (0.11.6 or later), Kastle (2.62.2 or later, its extension)
-and Kaspire (its extension, and its Android app on a phone) connect to the web app: swap, bridge back, and add to and
-remove from the pool. Kaspium and Kaspa NG don't show kUSDT. On the Ethereum and BNB Chain side, the web app works with
-MetaMask and with WalletConnect.
+**Which wallets work with kUSDT.** kUSDT Wallet, KasWare (0.11.6 or later), Kastle (2.62.2 or later, its extension),
+Kasanova (its in-app browser with KCC-20 signing support) and Kaspire (its extension, and its Android app on a phone)
+connect to the web app: swap, bridge back, and add to and remove from the pool. Kaspium and Kaspa NG don't show kUSDT.
+On the Ethereum and BNB Chain side, the web app works with MetaMask and with WalletConnect.
 
 Already bridged to an address of another wallet? kUSDT Wallet shows the kUSDT of one address of a recovery phrase:
 its first receive address (`m/44'/111111'/0'/0/0`), the first address KasWare, Kaspa NG and Kaspium make from that
@@ -58,7 +58,7 @@ Since wallet 0.9.21, at the bottom of **Settings**, under the version, the walle
 It was tested live against `npm run local:stack`: deposits on both chains, a send, a redemption through to its
 release, swaps, and adding and removing liquidity. The live tests also blacklist an address with the dev faucet:
 the wallet refuses it before any burn, and a burn built past the checks is held as `blocked` until the address is
-taken off the list, then released. It also has 227 unit tests, a simnet test, live-stack tests and a browser smoke
+taken off the list, then released. It also has 607 unit tests (26 November 2026), a simnet test, live-stack tests and a browser smoke
 test. Its README is `wallet/extension/README.md`.
 
 ## What it trusts, and what it checks

@@ -4,8 +4,14 @@ description: The kUSDT public testnet at testnet.trestly.io runs on Kaspa testne
 ---
 
 The public testnet runs at [testnet.trestly.io](https://testnet.trestly.io). It is the whole bridge and the pool on
-test networks, from the same release as mainnet (`mainnet-v0.9.8-rc.25`). It is there for developers and
-integrators to test against, beside the mainnet launch.
+test networks. It is a tool for developers and integrators to test against. The bridge itself has been live on
+mainnet since 15 November 2026, at [trestly.io](https://trestly.io).
+
+:::note[No promise of uptime]
+The testnet runs on one test host, with all five signers on it. It can be offline, and it can be reset to a fresh
+deployment with new addresses, where test balances don't carry over. It has been offline at times, most recently from
+25 to 26 November 2026. Check the addresses below against `GET /status` before you test.
+:::
 
 :::caution[Test coins only]
 Nothing on the testnet has value. Test kUSDT, test USDT and test KAS cannot be exchanged for anything. Never put a
@@ -21,7 +27,7 @@ Pool and Reserves, plus a faucet for test coins. It runs on:
 - Sepolia (chain ID 11155111);
 - BSC testnet (chain ID 97).
 
-The testnet ran from 4 November 2026, was paused on 14 November 2026 and came back the same evening.
+The testnet first ran on 4 November 2026.
 
 ## Get the wallet and test coins
 
@@ -77,7 +83,7 @@ The same values are in the repository, in `deployments/testnet.json`.
 | The monitor's status (read-only) | `https://testnet.trestly.io/monitor/api/v1/monitor` |
 
 The mainnet monitors run on closed machines: each publishes only its read-only status, through a Cloudflare tunnel,
-at the addresses on [Status: Addresses](/overview/status/#addresses) once they run.
+at the addresses on [Status: Addresses](/overview/status/#addresses).
 
 ## Test your integration here
 
@@ -90,5 +96,5 @@ before you go to mainnet:
 - You can still run the whole stack on your own machine instead ([Simnet](/developers/simnet/),
   [Build and test](/developers/build-and-test/)).
 
-The testnet is not a promise about mainnet. No independent audit has been done, and the legal review is still open
+The testnet is not a promise about mainnet. No independent audit has been done
 ([Audit status](/security/audit-status/), [Known limits](/security/known-limits/)).

@@ -3,7 +3,10 @@ title: Run the simnet flow
 description: Run the Kaspa side of kUSDT against a real kaspad simnet node, or the whole bridge on one machine.
 ---
 
-`bridge/devnet` holds two end-to-end runs, a load run and a stack that keeps running, described in `bridge/devnet/README.md`:
+`bridge/devnet` holds two end-to-end runs, a load run and a stack that keeps running, described in `bridge/devnet/README.md`.
+It is in the full source tree, not in the public repository ([Repository](/developers/repository/)); without it, the
+[public testnet](/getting-started/public-testnet/) is the whole bridge to test against.
+
 
 | Run | Command (from `bridge/devnet`) | Covers | Time |
 |---|---|---|---|

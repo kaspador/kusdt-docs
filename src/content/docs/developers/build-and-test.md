@@ -16,9 +16,15 @@ machine. Cargo caches and build output live in named Docker volumes.
 
 ## Commands
 
-Run from the repository root unless noted.
+Run from the repository root unless noted. The public repository,
+[kaspador/kusdt-open](https://github.com/kaspador/kusdt-open), has the contracts, the covenants and their builders,
+the TypeScript packages and the wallet: the commands down to the wallet's units run there. `bridge/devnet` (the
+simnet and local runs, the rehearsals) and the web app are in the full source tree, which is shared with the
+operators and auditors ([Repository](/developers/repository/)). Without it, test against the public testnet
+([Test on the public testnet](/getting-started/public-testnet/)).
 
 ```sh
+# In the public repository and the full source tree
 bash tools/vendor.sh                                                  # optional: the specifications and compiler sources, to read
 bash tools/rust.sh bridge/kaspa cargo test                            # contracts and builders (Docker)
 bash tools/rust.sh bridge/kaspa cargo run --example build_artifacts   # after editing a .ag file
@@ -27,6 +33,9 @@ bash tools/rust.sh bridge/kaspa cargo build --release --bin kusdt-tx  # the CLI
 bash tools/wasm.sh                                                    # the WebAssembly core (it builds its image first)
 npm install --legacy-peer-deps                                        # repository root
 cd bridge/evm && npm ci && npx hardhat test                           # the vault
+cd wallet/extension && npm install --legacy-peer-deps && npm test     # the wallet's units
+
+# In the full source tree only
 cd bridge/devnet && npm run simnet:e2e                                # the Kaspa side on a simnet node
 cd bridge/devnet && npm run local:e2e                                 # the whole bridge on one machine, with the attack
 cd bridge/devnet && npm run local:stack                               # the stack kept running (wallet, web app)
@@ -34,7 +43,6 @@ cd bridge/devnet && npm run local:load                                # concurre
 cd bridge/devnet && npm run local:rotate                              # a signer rotation, end to end
 cd bridge/devnet && npm run mainnet:rehearse -- <scratch dir>         # the mainnet deploy on forks (with local:stack up)
 cd bridge/web && npm ci && npm test                                   # the web app's units
-cd wallet/extension && npm install --legacy-peer-deps && npm test     # the wallet's units
 cd bridge/devnet && npm run fork:rehearsal                            # the vault on mainnet forks, real tokens
 ```
 
@@ -58,8 +66,8 @@ The end-to-end runs and the stack need the kaspad simnet container; see [Run the
 | Relay standardness of the real builders at their largest shapes | | `bridge/kaspa/tests/standard.rs` |
 | Followers ignore decoy outputs | | `bridge/kaspa/tests/decoy_outputs.rs` (and `bridge/packages/protocol/src/decoys.test.ts`) |
 | Protocol and request-parsing unit tests | | `bridge/kaspa/src/protocol.rs`, `src/model.rs` |
-| Web app | 249 unit, plus the end-to-end suites | `bridge/web` (`npm test`, `npm run e2e`, `npm run e2e:wallet`) |
-| Wallet extension | 227 unit, plus the simnet, stack and smoke suites | `wallet/extension` |
+| Web app | 490 unit (26 November 2026), plus the end-to-end suites | `bridge/web` (`npm test`, `npm run e2e`, `npm run e2e:wallet`) |
+| Wallet extension | 607 unit (26 November 2026), plus the simnet, stack and smoke suites | `wallet/extension` |
 | Vault (Hardhat) | 209 | `bridge/evm/test/` |
 | Services | 672, one of them an expected failure | `bridge/services/src/**/*.test.ts` |
 | Kaspa client, protocol | 60, 57 | `bridge/packages/*` |

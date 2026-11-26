@@ -9,10 +9,10 @@ KasPool is a KAS⇄kUSDT pool on Kaspa L1. It holds a reserve of KAS and a reser
 by the *constant-product* rule: after a swap, the product of the two reserves may not shrink. Each swap is a
 single Kaspa transaction.
 
-:::caution[Mainnet, launch in progress, not audited]
+:::caution[Mainnet, not audited]
 KasPool launched on Kaspa mainnet with kUSDT on 15 November 2026. Swap in the web app at
-[trestly.io](https://trestly.io) once the pool opens, after the final checks. The pool's covenant ID is on
-[Status](/overview/status/#addresses): check it before you swap. A new pool can be thin, so check the price impact in the quote before you sign. No
+[trestly.io](https://trestly.io). [Status](/overview/status/) says how it stands now, and has the pool's covenant ID:
+check it before you swap. A new pool can be thin, so check the price impact in the quote before you sign. No
 independent audit has been done ([Audit status](/security/audit-status/)).
 :::
 
@@ -120,6 +120,6 @@ than that (the page says which, and how long), so in the first days a single lar
 - **Swap fees only.** A price move changes what a provider's share is worth, and can cost more than the fees bring.
   The APR leaves that out. It shows the past and promises nothing.
 - **Where it comes from.** A site sets the service's address as `poolAprUrl` in its `config.json`
-  (`https://trestly-stats.likasvy.workers.dev/api/pool-apr` on mainnet). Without it, the Pool page shows no APR.
+  (`https://stats.trestly.io/api/pool-apr` on mainnet). Without it, the Pool page shows no APR.
   The service's answer: `{from, to, opened, week, earned: {kas, kusdt}, protocol: {kas, kusdt}, avgTvlUsd, apr}`, in
   sompi and kUSDT units, or `null` before the pool's first record after it opened.

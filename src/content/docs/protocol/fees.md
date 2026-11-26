@@ -52,7 +52,8 @@ meter stands:
 | Full | 2.50 % |
 
 A deposit pays each of its units at the rate where the meter stands as that unit goes in, so splitting a deposit
-into smaller ones changes nothing. The total is rounded up, and the minimum deposit fee still applies. With the
+into smaller ones changes nothing about the rising rate. Each deposit still pays at least the minimum deposit fee,
+and is rounded up on its own: two deposits of 10 USDT pay 0.20 USDT, where one of 20 USDT pays 0.10. With the
 values since 21 November 2026, where each vault's meter is 12 500 USDT:
 
 | Deposit | Meter before | Fee |
@@ -80,9 +81,10 @@ after you have burnt your kUSDT on Kaspa, and a burn cannot be undone, so you co
 point. This also means that using up the day's limit in the bridge-back direction still costs only the flat fee
 (see [Known limits](/security/known-limits/#the-daily-limit-can-be-used-up-by-one-party)).
 
-**You get what you were shown, or nothing is sent.** Another deposit can land just before yours and raise your
-fee. So the web app and the wallet send every deposit as `depositAtLeast`, which names the least kUSDT the deposit
-may mint: what they showed you, less a quarter of a percent of the deposit. If the fee has risen by more than that,
+**You get at least what you were shown, less 0.25 % of the deposit, or nothing is sent.** Another deposit can land
+just before yours and raise your fee. So the web app and the wallet send every deposit as `depositAtLeast`, which
+names the least kUSDT the deposit may mint: what they showed you, less a quarter of a percent of the deposit. For a
+100 USDT deposit shown as 99.90 kUSDT, that least is 99.65 kUSDT. If the fee has risen by more than that,
 the vault reverts the deposit and takes nothing. The web app also reads the vault again right before it asks you to
 sign: if the fee has already moved past that margin, it sends nothing and shows the new figures.
 
@@ -99,6 +101,21 @@ withdraw them, and never more than `feesAccrued`:
 ```text
 vault balance / scale = backing() + feesAccrued
 ```
+
+### Card purchases
+
+A [card purchase](/getting-started/buy-with-card/) pays the ordinary deposit fee above, on the USDT its USDC swapped
+to, plus two fees outside the bridge:
+
+| Fee | Paid to | How much |
+|---|---|---|
+| Card fee and Stripe's network fee | Stripe | Stripe's, shown in its window before paying |
+| Estimated network fee (the bridge's Ethereum gas) | Trestly's gas wallet, which pays the gas | The bridge's gas estimate times the gas price when it is sent (the base fee with a 10% margin, plus the tip), never more than the maximum the buyer signed |
+| Swap, USDC to USDT | The Uniswap pool | Its 0.01% fee, within the contract's bound of at most 0.1% below one for one |
+
+The deposit fee of a card purchase can't exceed the maximum the buyer was shown: the [Buy
+contract](/contracts/buy-forwarder/) deposits with at least `units − maxDepositFee` minted, so if the rising deposit
+fee has passed that maximum, the purchase waits for a new signature instead.
 
 ## Pool fees
 

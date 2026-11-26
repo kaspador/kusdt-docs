@@ -9,10 +9,11 @@ Redeeming turns kUSDT on Kaspa back into USDT on Ethereum, or BSC-USD on BNB Cha
 **burn owner** that names the chain and the EVM address to pay. After the burn is final, the signers approve a
 release and the vault pays you.
 
-:::caution[Mainnet, launch in progress, not audited]
-kUSDT launched on mainnet on 15 November 2026. The web app is [trestly.io](https://trestly.io); the bridge opens there
-after the final checks. The kUSDT covenant ID and the vault addresses are on [Status](/overview/status/#addresses).
-You redeem with [kUSDT Wallet](/getting-started/wallet/), version 1.0.2 on mainnet. No independent
+:::caution[Mainnet, not audited]
+kUSDT launched on mainnet on 15 November 2026, and the bridge is open at [trestly.io](https://trestly.io).
+[Status](/overview/status/) says how it stands now, and has the kUSDT covenant ID and the vault addresses.
+You redeem in the web app, with kUSDT Wallet, Kastle, Kasanova or Kaspire, or in
+[kUSDT Wallet](/getting-started/wallet/) itself. No independent
 audit has been done ([Audit status](/security/audit-status/)).
 :::
 
@@ -31,8 +32,8 @@ change where they are paid, including you. Check the chain and the address befor
   burn stays allowed.
 - One burn output is paid in one release, and a vault pays only from its own backing. The wallet and the web app
   refuse a burn the named vault cannot pay now: an amount, fee included, above what one burn may take of its release
-  capacity (the capacity less what is queued and 1 % kept free, since run 21 round 2; the capacity is 50 000 USDT at
-  the launch), its current `releaseAvailable` or its backing, or a vault that is paused. They offer the other
+  capacity (the capacity less what is queued and 1 % kept free, since run 21 round 2; the capacity is 50 000 USDT
+  per vault), its current `releaseAvailable` or its backing, or a vault that is paused. They offer the other
   chain when that one can pay. They read all of this from the vault itself, over the chain's RPCs, right before
   the burn (in kUSDT Wallet after any merge the burn needs first); the bridge server's figures alone are not enough,
   and when they disagree with the vault nothing is burnt and the wallet says so.
@@ -104,7 +105,8 @@ to a bridge back.
 
 ## How long it takes
 
-Kaspa finality (about 100 seconds; about 10 minutes above 10 000 kUSDT and about an hour above 100 000 kUSDT), then the signers and an EVM transaction, the 10-minute safety wait, and one more EVM transaction. So a typical redemption takes about 13 minutes. If the vault is paused the payout waits until it runs again. If the vault's release allowance
+Kaspa finality (about 100 seconds; about 10 minutes above 10 000 kUSDT and about an hour above 100 000 kUSDT), then the signers and an EVM transaction, the 10-minute safety wait, and one more EVM transaction. So a typical redemption takes about 13 minutes, and one above 10 000 kUSDT about 20 to 25 minutes. The web app shows
+the estimate before you burn, and counts down the wait. If the vault is paused the payout waits until it runs again. If the vault's release allowance
 is used up, your release waits until it refills. See [Limits](/protocol/limits/).
 
 ## If something goes wrong

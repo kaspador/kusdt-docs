@@ -40,10 +40,29 @@ The vault then queues the refund and emits `RefundQueued(nonce, recipient, units
 The depositor gets back exactly the `minted` amount of the original deposit. The deposit fee is kept. No
 release fee is charged.
 
+With the fees since 21 November 2026, and an empty deposit meter:
+
 | Deposit | Deposit fee (kept) | Refund |
 |---|---|---|
-| 100 USDT | 0.50 | 99.50 |
-| 10 000 USDT | 20.00 | 9 980.00 |
+| 100 USDT | 0.10 | 99.90 |
+| 8 000 USDT | 6.125 | 7 993.875 |
+
+A refund always returns what that deposit would have minted, at the fee it paid when it was made.
+
+## Card purchases
+
+A deposit made by [Buy with card](/getting-started/buy-with-card/) has a contract as its sender: the buyer's deposit
+address, a `BuyForwarder` made by the [Buy contract](/contracts/buy-forwarder/). Its refund follows the same two steps
+and goes, like every refund, to the deposit's sender, so it lands at that deposit address. One more step brings it
+to the buyer:
+
+1. The vault pays the refund to the deposit address.
+2. `returnRefund(nonce)` on the Buy contract sends exactly that deposit's refund from the deposit address to the
+   buyer's own Ethereum wallet, as USDT. Trestly's Buy service calls it by itself once the vault has paid; anyone else
+   may call it too, and the money can only go to the buyer, once.
+
+Several purchases for the same Kaspa key and fee caps share a deposit address; each refund is returned to its own
+buyer, and a refund waiting there is never swept into a later purchase.
 
 ## What only the signers enforce
 

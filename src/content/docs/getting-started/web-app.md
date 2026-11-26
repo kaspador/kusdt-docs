@@ -4,20 +4,24 @@ description: "Trestly, the web app: what each section does, the two wallets it n
 ---
 
 Trestly is the web app: the public front end of the bridge and the pool, a static single-page app in `bridge/web`.
-It is built and tested against the local stack, and it runs on the public testnet at [testnet.trestly.io](https://testnet.trestly.io), with a faucet for test coins
-([Test on the public testnet](/getting-started/public-testnet/)). On
-mainnet it is at [trestly.io](https://trestly.io). kUSDT launched on 15 November 2026; until the final checks are
-done, trestly.io says the launch is in progress, and the Bridge, Swap, Pool and Reserves pages open there after them.
-The addresses it uses are on [Status](/overview/status/#addresses).
+On mainnet it is at [trestly.io](https://trestly.io), where the Bridge, Swap, Pool and Reserves pages have been open
+to anyone since the launch on 15 November 2026. For developers, the same app runs on the public testnet at
+[testnet.trestly.io](https://testnet.trestly.io), with a faucet for test coins
+([Test on the public testnet](/getting-started/public-testnet/)). [Status](/overview/status/) says how the bridge stands now, and has the addresses it uses.
 
 ## Terms of Service
 
-On a first visit the app shows a notice that it is experimental software, with links to these docs and to the
-[Terms of Service](/reference/terms/), which are also at `/terms` in the app. To go on, tick **I have read and accept
-the Terms of Service**: **I understand the risk** stays off until the box is ticked. The browser remembers which
-version of the terms you accepted, so the notice does not come back, until a new version of the terms asks again.
-**Not now** closes it for this visit only. The `/terms` page opens without the notice over it, so the terms can be
-read first.
+Browsing needs nothing. The first time you connect a wallet (any **Connect**), the app shows a notice that it is
+experimental software, with links to these docs and to the [Terms of Service](/reference/terms/), which are also at
+`/terms` in the app, and holds the connect until you answer. To go on, tick **I have read and accept the Terms of
+Service**: **I understand the risk** stays off until the box is ticked, and accepting then carries out the connect.
+The browser remembers which version of the terms you accepted, so the notice does not come back, until a new version
+of the terms asks again (at the next Connect, or when a wallet you connected earlier comes back).
+The terms are at version 2 since 26 November 2026, so
+everyone who accepted version 1 is asked once more. Among other things they say where the app is not offered (places
+under comprehensive sanctions, and the United States) and which addresses it refuses ([below](#what-the-page-checks-itself)).
+**Not now** closes it and connects nothing; the next Connect asks again. The `/terms` page opens without the notice
+over it, so the terms can be read first.
 
 The [Privacy Policy](/reference/privacy/) is at `/privacy` in the app, linked from the footer next to the Terms of
 Service. It also opens without the notice over it, and there is nothing to accept.
@@ -29,9 +33,9 @@ The app never sees a key. It uses two wallets, one per side:
 | Wallet | Signs | Used for |
 |---|---|---|
 | Your EVM wallet: one in this browser (found through EIP-6963, else `window.ethereum`), or a phone wallet through WalletConnect (a QR code from a computer). On a phone with no wallet in the browser, the page also offers links that open it inside MetaMask, Trust Wallet or Coinbase Wallet | Ethereum and BNB Chain transactions | Deposits |
-| [kUSDT Wallet](/getting-started/wallet/), the browser extension, on a computer: it builds, shows and signs its own transactions. Or KasWare (0.11.6 or later, its extension), Kastle (2.62.2 or later, its extension) or Kaspire (its extension, or its Android app on a phone): the page builds each transaction and they sign it, showing the amounts and the fee in their own windows | Kaspa transactions | Bridging back, swaps, liquidity |
+| [kUSDT Wallet](/getting-started/wallet/), the browser extension, on a computer: it builds, shows and signs its own transactions. Or KasWare (0.11.6 or later, its extension), Kastle (2.62.2 or later, its extension), Kasanova (its in-app browser on a phone) or Kaspire (its extension, or its Android app on a phone): the page builds each transaction and they sign it, showing the amounts and the fee in their own windows | Kaspa transactions | Bridging back, swaps, liquidity |
 
-Without a Kaspa wallet, every Kaspa-side action says where to get kUSDT Wallet and offers KasWare and Kaspire. On a phone, where kUSDT Wallet can't run, the page offers the Kaspire app for swapping, bridging back and the pool, and you can still bridge USDT to your Kaspa address (a normal one, `kaspa:q…`).
+Without a Kaspa wallet, every Kaspa-side action says where to get kUSDT Wallet and offers KasWare, Kastle, Kasanova and Kaspire. On a phone, where kUSDT Wallet can't run, the page offers Kasanova (when opened in its browser) and the Kaspire app for swapping, bridging back and the pool, and you can still bridge USDT to your Kaspa address (a normal one, `kaspa:q…`).
 
 The header has one wallet button for both wallets: **Connect Wallet** until one is connected, then the marks of the networks in use and the portfolio's total. Its panel groups the wallets by what they are for (USDT on Ethereum and BNB Chain; KAS and kUSDT on Kaspa): each connected wallet with **Disconnect** beside its name, its address, to copy, its balances and, for the EVM wallet, the network it is on, then the portfolio's total and any wallet still to connect. The pages show one **Connect Wallet** button where an action needs a wallet; the wallets found are named only in this menu. A switch changes between day and night.
 
@@ -41,6 +45,7 @@ The header has one wallet button for both wallets: **Connect Wallet** until one 
 |---|---|
 | **Main page** (`/`) | What Trestly does, and the way into each tool, with a live number for each |
 | **Bridge** (`/bridge`) | One card in both directions, in the same order: From and To (only real routes), **You send** with ready amounts under it (10, 20, 50, 100, 500 and Max, greyed out above what you can send), **You receive on** the other network with the address it goes to (the connected wallet's, filled in), then what you pay and how long: the bridge fee, the network fee (ETH or BNB from the EVM wallet; 0.30 KAS and a small fee bridging back) and the time (from Ethereum about 15 to 20 minutes, its finality; from BNB Chain under a minute; back from Kaspa its finality and the vault's safety wait). The button names what you send: "Bridge 20 USDT from Ethereum". Limits, the fee rule and the safety wait are in its Details. The deposit fee is computed as the vault computes it, from values read from the vault itself; when the day's deposits have raised it above the usual rate, the form says so ([Fees](/protocol/fees/#the-rising-deposit-fee)). Bridging back, the address field is read-only while it shows the connected wallet's own address, until you press "Choose a different destination wallet". To Kaspa, it approves exactly the amount, calls `depositAtLeast` with the least kUSDT you accept (what the page showed, less a quarter of a percent where the fee can rise) and follows the bridge until it arrives, in a window you can close while a tag stays in the corner of the page, with a progress bar and the time left. Bridging back, it checks that the vault can pay now (from the vault's own pause, backing, allowance and queue, read over the chain's RPCs, on the form and again at the click) and would pay the address, then follows it until paid. See [Bridge USDT in](/getting-started/bridge-in/) and [Redeem kUSDT](/getting-started/redeem/) |
+| **Buy** (`/buy`) | Buy kUSDT with a card, through Stripe, where the Terms let it be offered (elsewhere it says where it is offered). The amount (10 to 1 000 US dollars), the Kaspa address it goes to, and before you sign: the estimated network fee and its maximum, the bridge fee and its maximum, and what arrives on Kaspa. One signature, then Stripe's payment window inside the page; the purchase goes on by itself with the page closed, and a dock follows it on every page. On a site without Buy, `/buy` opens the bridge. See [Buy kUSDT with a card](/getting-started/buy-with-card/) |
 | **Swap** | Buy or sell kUSDT for KAS: what you pay, what you receive (quoted with the same core the covenant checks against), the max price change (0.1 %, 0.5 %, 1 % or your own) and the least you receive, the price, the 0.50 % swap fee, the KAS kept with your kUSDT and the network fee. kUSDT Wallet shows the network fee in its own window. The price impact, the fee split and the pool's checks are in its Details. See [Swap](/getting-started/swap/) |
 | **Pool** | The pool's size, the KAS and kUSDT in it, its price, what it earns and its live [fee APR](/getting-started/swap/#fee-apr); add to the pool (kUSDT Wallet); your share of the pool, each position with Remove. Position IDs, share counts and the checks are in Details |
 | **Portfolio** | What the connected wallets hold on Kaspa, Ethereum and BNB Chain: the total and each network's share, every asset, liquidity in KasPool, bridges on the way and the wallets. A network can be picked to see only what is there; each row leads to its next step (Bridge, Swap, Pool). USDT and kUSDT count as 1 dollar, KAS at the market price from api.kaspa.org (a dollar figure is an estimate, never a swap quote; with no price it says so and the total is marked incomplete), ETH and BNB at their Chainlink price feed |
@@ -84,6 +89,10 @@ Where the page can check something, it does not take the coordinator's word for 
   in place for your next bridge; no USDT moved). The page cannot close a request your wallet is already showing: the notice tells you to
   reject it, and until the wallet has answered it, no new action starts from the site. If you approve it all the
   same, it is sent with the values you entered then, and the site says so and follows it as usual.
+- **Sanctioned addresses**: the page builds no deposit from a connected EVM wallet, and no payout to an address,
+  that is on the US Treasury's sanctions list (OFAC's SDN list, the Ethereum-style addresses on it, kept in the app's
+  build). It says so under the form. This is the site's own refusal, as the
+  [Terms of Service](/reference/terms/) say: the contracts are public and do not check it.
 - **Dollar figures**: KAS is counted at the market price from api.kaspa.org, for display only. No transaction, quote
   or minimum is computed from it.
 
@@ -103,7 +112,7 @@ Amounts are exact integers end to end, including values above 2⁵³.
 
 ## Tests
 
-- 249 unit tests.
+- 490 unit tests (26 November 2026).
 - An end-to-end suite on the live local stack, in Chromium.
 - An end-to-end suite driving the real wallet extension: a swap, a deposit minted to the wallet, a redemption paid on
   chain, a blacklisted recipient refused.

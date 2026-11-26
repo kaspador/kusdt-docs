@@ -48,6 +48,13 @@ On mainnet, an AccessManager whose admin is a Safe multisig (48-hour delays, abo
 signer set and the guardian, unpauses, and withdraws accrued fees (never more than `feesAccrued`). It cannot move
 backing and cannot renounce ownership. See [Governance](/security/governance/).
 
+### Buy contract
+
+On Ethereum only, `BuyForwarderFactory` bridges the USDC of a card purchase from the buyer's own wallet into the
+vault: with the buyer's USDC permit, it pays the network fee to the gas wallet, swaps the rest to USDT on Uniswap and
+deposits it for the buyer's Kaspa key, through a per-buyer deposit address (`BuyForwarder`). For the vault it is an
+ordinary depositor. No owner, no admin, no upgrade. See [Buy contract](/contracts/buy-forwarder/).
+
 ## Off-chain
 
 The signer and the coordinator are written (`bridge/services`) and have run together with the monitor on one machine
@@ -85,12 +92,22 @@ See [The monitor](/security/monitor/) and [Guardian and pause](/security/guardia
 
 ### Public API
 
-The coordinator serves the public [API](/protocol/coordinator-api/), including `GET /reserves` for INV-1. The web app's Reserves page showed proof of reserves live on the public testnet (4 to 14 November 2026); on mainnet it opens with the bridge, at `https://trestly.io/reserves`, and the API is on the [Status](/overview/status/#addresses) page.
+The coordinator serves the public [API](/protocol/coordinator-api/), including `GET /reserves` for INV-1. The web app's Reserves page shows proof of reserves live on mainnet, at `https://trestly.io/reserves`, and the API is on the [Status](/overview/status/#addresses) page.
+
+### Buy service
+
+A Cloudflare Worker at `trestly.io/buy-api/*` (`bridge/buy`), with a Durable Object that keeps its orders and sends
+the gas wallet's transactions one nonce after another. It checks the buyer's signed permit before it starts a Stripe
+purchase, refuses the places the Terms of Service list, sends each bridge the buyer signed through a revert-protected
+relay once the USDC is in their wallet, returns vault refunds to buyers, and turns the network fees it collects back
+into ETH for gas. It holds no buyer's money: the USDC goes from Stripe to the buyer's wallet and from there through the
+Buy contract into the vault. It is not part of the bridge: the signers, the coordinator and the monitors see a card
+purchase as an ordinary deposit. See [Buy kUSDT with a card](/getting-started/buy-with-card/).
 
 ## On the user's device
 
 ### Web app and wallet extension
 
-The [web app](/getting-started/web-app/) (bridge, swap, pool, reserves) and the wallet extension, both built (the web app opens at trestly.io on mainnet, launched on 15 November 2026; during the public testnet, 4 to 14 November 2026, it ran on testnet and a testnet wallet build could be downloaded), hold the user's keys and sign
+The [web app](/getting-started/web-app/) (bridge, swap, pool, reserves) and the wallet extension, (the web app at trestly.io on mainnet since 15 November 2026, the wallet in the Chrome Web Store; a testnet build of each runs on the public testnet), hold the user's keys and sign
 locally. Both pin the deployment, meaning the kUSDT covenant ID and the vault addresses, so they cannot be pointed
 at a look-alike. See [The wallet](/getting-started/wallet/).

@@ -23,6 +23,7 @@ description: Terms used in the kUSDT documentation.
 | DAA score | Kaspa's measure of DAG progress; it rises about 10 times per second |
 | Delegator | In a multi-input covenant transition, an input that checks only its own conditions and relies on the leader |
 | Deployment | The pair (kUSDT covenant ID, vault addresses) |
+| Deposit meter | Each vault's count of the deposits of the last 24 hours, which raises the deposit fee past half full. See [Fees](/protocol/fees/#the-rising-deposit-fee) |
 | Digest | A 32-byte hash that signers sign |
 | EIP-712 | The Ethereum standard for signing typed structured data, used for `Release` and `Refund` |
 | Entry, entrypoint | One way to spend a covenant, with typed arguments |
@@ -45,6 +46,7 @@ description: Terms used in the kUSDT documentation.
 | Owner scheme | A KCC-2 byte that says how a token state's `owner` is interpreted |
 | P2SH | Pay to script hash: a UTXO locked to the hash of a script |
 | Payload | A Kaspa transaction's free data field |
+| Payout wait | The time every queued payout waits in the vault before it can be paid, 10 minutes on mainnet, so a pause can stop it. See [The wait](/protocol/redemptions-and-releases/#the-wait) |
 | Plurality | The number of 100-byte storage units a UTXO occupies; 2 for covenant UTXOs |
 | Position | A KasPool UTXO that records liquidity shares and their owner |
 | Quorum | The number of distinct signers required: 3 for mints and releases, 4 for most governance |
