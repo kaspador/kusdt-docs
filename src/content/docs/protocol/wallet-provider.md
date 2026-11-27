@@ -41,6 +41,7 @@ The web app treats any `window.kusdt` object with a `request` function as a wall
 | `kusdt_swap` | `{side: "buy" or "sell", amountIn, minOut}` | `{txid, amountOut}` |
 | `kusdt_addLiquidity` | `{kasIn, tokensIn}` | `{txid, shares}` |
 | `kusdt_removeLiquidity` | `{position}` | `{txid}` |
+| `kusdt_buyPermitContext` | what a Buy with card permit is for ([below](#buy-with-card-the-usdc-permit)) | `true`; opt-in, sent only to a wallet that lists it |
 
 ## Partial support (`kusdt_capabilities`)
 
@@ -191,3 +192,70 @@ event arrives does not hear it (since run 21).
 
 Deposits happen on Ethereum or BNB Chain, so a page uses the user's EVM wallet for them (EIP-1193, EIP-6963 or
 WalletConnect). The extension also offers one.
+
+## Buy with card: the USDC permit
+
+On trestly.io/buy the buyer signs one USDC permit (EIP-2612) in their EVM wallet: `Permit(owner, spender, value, nonce,
+deadline)` on USDC's own domain. Its **spender is a deposit address**, not a fixed one. The `BuyForwarderFactory` makes
+it, with CREATE2, for the buyer's Kaspa key and two fee caps. That address can only:
+- swap exactly the permitted USDC to USDT;
+- deposit it into the vault for that Kaspa key;
+- keep the network fee at most the first cap and the bridge fee at most the second.
+
+A permit to any other address could let that address take the USDC.
+
+The permit's five fields cannot carry the Kaspa key or the caps. So a wallet that sees only the permit cannot tell a
+deposit address from any other address. The site checks the spender before asking, against the factory over its own
+RPC. It also tells a wallet that asks for it what the permit is for.
+
+### `kusdt_buyPermitContext` (opt-in)
+
+A wallet that lists `kusdt_buyPermitContext` in its capabilities gets it from the site just before the site asks the
+user's EVM wallet for the signature. The EVM wallet may be the same wallet or another one. A wallet that lists nothing
+is never sent it.
+
+`params` (amounts are decimal strings; USDC and vault units both have 6 decimals):
+
+| Field | Meaning |
+|---|---|
+| `chainId`, `usdc`, `factory` | The chain, USDC (the permit's verifying contract) and the BuyForwarderFactory |
+| `owner`, `spender`, `value`, `nonce`, `deadline` | The permit's own fields, as they will be signed (`deadline` in seconds) |
+| `kaspaAddress`, `ownerScheme`, `kaspaOwner` | Where the kUSDT is minted: the address, its owner scheme (`0`: a Schnorr key) and its 32-byte key (hex) |
+| `maxFee`, `maxDepositFee` | The caps the deposit address is made for: the network fee (USDC units) and the bridge fee (vault units) |
+| `networkFeeNow`, `bridgeFeeNow` | Both fees as they are now, at most the caps |
+
+Answer `true` at once, without opening a window. The site waits at most 3 seconds for the answer, then goes on to the
+signing whatever the answer is. Refusing or failing changes nothing for the site.
+
+**Trust none of it until it checks out.** A page that is not trestly.io can send any context. A wallet that takes it:
+
+1. Recomputes the deposit address from `ownerScheme`, `kaspaOwner`, `maxFee` and `maxDepositFee`, using its own copy of
+   the factory's address (below), never the page's. When the signing request comes (`eth_signTypedData_v4`, primary
+   type `Permit`, on USDC's domain for that chain), it compares the result with the permit's `spender`.
+2. Checks that the permit is the one described: the same `owner`, `value`, `nonce` and `deadline`, and a deadline
+   within two hours.
+3. Checks that `kaspaAddress` is the user's own Kaspa address, and that `kaspaOwner` and `ownerScheme` are that
+   address's. If it is another address, the wallet says so plainly before the user signs.
+4. Shows the purchase in plain words, with the fee caps and not only the fees now. For example: "Trestly Buy: 52.25
+   USDC becomes kUSDT for kaspa:qq…ab12 (your address). Network fee at most 0.30 USDC, bridge fee at most 0.10 USDC.
+   Valid until 12:30."
+5. Warns loudly when the spender does not check out, or when a USDC permit arrives with no context. A user cannot tell
+   a deposit address from an attacker's address by looking at it.
+
+### The deposit address
+
+```
+salt    = keccak256(abi.encode(uint8 ownerScheme, bytes32 kaspaOwner, uint256 maxFee, uint256 maxDepositFee))
+spender = last 20 bytes of keccak256(0xff ‖ factory ‖ salt ‖ initCodeHash)
+```
+
+| | Ethereum mainnet |
+|---|---|
+| `factory` (BuyForwarderFactory) | `0x9d9D5d596d9157b00317FCa7faCcb885DD3fAa60` |
+| `initCodeHash` (keccak256 of the BuyForwarder's creation code) | `0x495b0693b0af539a5471f31f04e03c7d8c805ef83ced67db7d8eedbacfa6485e` |
+| USDC | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` |
+
+The factory gives the same answer itself: `forwarderOf(uint8 ownerScheme, bytes32 owner, uint256 maxFee, uint256
+maxDepositFee)` is a view. Check a local implementation against it once. Example: `ownerScheme` 0, `kaspaOwner`
+`0x36e5ab0b96755f203367f3b0a75f4ad70e672232325fa48337a16f83ad38420c`, `maxFee` 300000 and `maxDepositFee` 100000 give
+`0x47067D6c2FBa696b5c2e7FcD4E8eAa2c0Dd99bb9`. On another network, ask that network's factory.
