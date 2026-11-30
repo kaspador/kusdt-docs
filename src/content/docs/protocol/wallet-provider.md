@@ -14,6 +14,7 @@ Any Kaspa wallet that builds and signs kUSDT transactions itself can inject `win
 window.kusdt.request({ method, params }): Promise<result>
 window.kusdt.on(event, listener)
 window.kusdt.info = { name: 'KaPay', icon: 'data:image/png;base64,…', rdns: 'com.kachat.wallet' } // optional
+window.kusdt.methods = ['kaspa_requestAccounts', …] // optional: every method the wallet takes (kUSDT Wallet from 1.0.5)
 ```
 
 The wallet builds every transaction itself, from the WebAssembly transaction builders and the
@@ -41,6 +42,13 @@ The web app treats any `window.kusdt` object with a `request` function as a wall
 | `kusdt_swap` | `{side: "buy" or "sell", amountIn, minOut}` | `{txid, amountOut}` |
 | `kusdt_addLiquidity` | `{kasIn, tokensIn}` | `{txid, shares}` |
 | `kusdt_removeLiquidity` | `{position}` | `{txid}` |
+| `kusdt_pairSwap` | `{pool, side: "buy" or "sell", amountIn, minOut}` | `{txid, amountIn, amountOut, confirmed}` |
+| `kusdt_pairAddLiquidity` | `{pool, quoteIn, tokensIn, shares, quoteNeeded, tokensNeeded}` | `{txid, shares, confirmed}` |
+| `kusdt_pairRemoveLiquidity` | `{pool, position, quoteOut, tokensOut}` | `{txid, confirmed}` |
+| `kusdt_pairOpen` | `{token, quoteIn, tokensIn}` | `{poolId, genesisTxid, openTxid, confirmed, proof}` |
+| `kusdt_pairFinish` | `{pool}` | `{poolId, genesisTxid, openTxid, confirmed, proof}` |
+| `kusdt_pairFreeEmpty` | `{token}` | `{txid, freed}` |
+| `kusdt_pairUnopened` | none | `[{poolId, tokenCovid, quoteIn, tokensIn, at}]`, with no window |
 | `kusdt_buyPermitContext` | what a Buy with card permit is for ([below](#buy-with-card-the-usdc-permit)) | `true`; opt-in, sent only to a wallet that lists it |
 
 ## Partial support (`kusdt_capabilities`)
@@ -62,15 +70,16 @@ A wallet that only implements a subset of methods (for example a mobile wallet l
 ```
 
 - `kusdt_capabilities` should answer any page without opening an approval prompt (like `kaspa_getNetwork`).
-- Wallets that do not implement `kusdt_capabilities` (such as kUSDT Wallet, up to 1.0.4) are assumed to support every method above; if an action call rejects with `4200`, the page marks that action unsupported for the session.
+- Wallets that do not implement `kusdt_capabilities` (such as kUSDT Wallet, up to 1.0.4) are assumed to support every method above but the open pools' (`kusdt_pair…`, [below](#open-pools)), which a page asks only of a wallet that lists them; if an action call rejects with `4200`, the page marks that action unsupported for the session.
+- kUSDT Wallet from 1.0.5 answers `kusdt_capabilities` to any page with `{methods}`: every method it takes, the open pools' among them. The same list is on `window.kusdt.methods`, so a page can read it without a request. It lists the methods the wallet has, not what the wallet's current network offers: on a network without open pools the `kusdt_pair…` methods are answered `4200`.
 - If `kaspa_switchNetwork` is omitted from `methods`, the page does not ask the wallet to switch networks and tells the user to switch in the wallet's Settings instead.
 
 Amounts are decimal strings (or safe integers) of the smallest unit. `params` may be the object itself or an
 array whose first item is the object. Since run 21, `params` holding more than 4 096 characters, nested more than 4
 deep, or holding anything but JSON values is answered `-32602` before it leaves the page.
 
-Only `kaspa_getNetwork` answers any page. Every other method needs a site connected on the wallet's current
-network (`kaspa_requestAccounts`); connections are per network. Sending, redeeming, swapping and liquidity open the wallet's own window, every time. So does switching the network, unless the wallet is already there or nothing is deployed there.
+Only `kaspa_getNetwork` and `kusdt_capabilities` answer any page. Every other method needs a site connected on the wallet's current
+network (`kaspa_requestAccounts`); connections are per network. Sending, redeeming, swapping and liquidity (the open pools' too) open the wallet's own window, every time. So does switching the network, unless the wallet is already there or nothing is deployed there.
 The window acts on the network the request was asked on, which it names: a request asked before the wallet switched
 is refused, and one the window shows is built on that network's node, coordinator and contracts even if the wallet
 switches meanwhile (since run 21).
@@ -177,6 +186,116 @@ const now = await window.kusdt.request({ method: 'kaspa_switchNetwork', params: 
   the request then stops (the pool moved, or the node's feerate rose for the last transaction), the window says how
   many merges went out and that they only joined the user's own kUSDT, which is still theirs; it never says that
   nothing was sent. The site gets the same words in the error.
+
+## Open pools
+
+Since kUSDT Wallet 1.0.5. Open pools are constant-product pools of kUSDT against any standard KCC-20 token, which
+anyone opens ([Terms of Service](/reference/terms/), section 14). The methods follow the rule of every other one: the
+page names the action, and the wallet does the rest.
+
+- **The wallet reads the pool itself.** It asks its own pools index for the pool and believes none of the answer: the
+  pool is proven genuine from its covenant ID (the genesis made one empty pool, of the wallet's own kUSDT and fee key,
+  and nothing else), and its three coins are found on the wallet's own Kaspa node. A pool that is not genuine is
+  refused in the window and nothing is signed. The pools index, the token indexer and the fee key are built into the
+  wallet per network: a page cannot name them, and neither can a stored network edit.
+- **The window shows the wallet's own numbers**: the token's covenant ID in full, the name and ticker its maker
+  claims (each alone in a row of its own under a label that says it is a claim, with no quotation mark of the
+  wallet's around it and every quotation mark, apostrophe and prime of its own taken out, marked as a claim that
+  nobody verified, and never used to name an amount), that the pool was checked,
+  what goes out and what comes in by the wallet's fresh quote, the pool fee (0.50 %: 0.45 % to liquidity providers,
+  0.05 % to Trestly), about what the network fee is, and how much of the wallet's own KAS goes into the coins the
+  request leaves it (a token coin carries 1.5 KAS and a position 2 KAS, whatever the coin spent carried). Above them
+  it says that anyone can make a token and a pool, that nobody reviewed this one, and that only the covenant ID
+  identifies the token.
+- **A token's decimals are a claim too.** Every amount of the token is shown at the decimals its maker claims, with
+  the exact base units beside it, and what the wallet gives of the token (a sale, a deposit, a first deposit) with
+  the share of the wallet's holding that it is ("all of this token in your wallet", "about 37 %"). A first deposit
+  shows its price in base units of both sides as well. None of those figures depends on the decimals claimed.
+  The share is what the wallet finds on its own node, so a request that gives the token is approved only on a
+  holding the wallet could read and that holds the amount: otherwise Approve stays off. The holding is read again
+  when Approve is clicked, and nothing is sent if the share shown no longer holds (the amount is now all of the
+  holding, or more than it, where it was a part; or the holding differs by more than 1 %).
+- **What the page sends only bounds it.** Numbers a page says it showed are never shown as the wallet's and never
+  raise what the wallet puts in.
+
+`pool` and `token` are covenant IDs: 64 hex characters (upper case is taken and lowered). Amounts are positive whole
+numbers of base units from 1 to 2⁶¹ - 1 (2305843009213693951, the most the pools' arithmetic takes; the other
+methods stop at 10¹⁸), as decimal strings or safe integers: kUSDT has 6 decimals, a token has its own.
+Answers carry amounts as decimal strings.
+
+| Method | What the wallet does | Result |
+|---|---|---|
+| `kusdt_pairSwap` `{pool, side, amountIn, minOut}` | `buy`: pays at most `amountIn` kUSDT for at least `minOut` of the pool's token. `sell`: sells `amountIn` of the token for at least `minOut` kUSDT | `{txid, amountIn, amountOut, confirmed}`. For a buy, `amountIn` is the kUSDT actually paid (only what the tokens cost; the rest stays in the wallet) and `amountOut` the tokens. For a sale, `amountIn` is the tokens sold and `amountOut` the kUSDT |
+| `kusdt_pairAddLiquidity` `{pool, quoteIn, tokensIn, shares, quoteNeeded, tokensNeeded}` | Adds at most `quoteIn` kUSDT and `tokensIn` tokens: only what the shares need, at the pool's ratio. `shares`, `quoteNeeded` and `tokensNeeded` are what the page showed for it | `{txid, shares, confirmed}` |
+| `kusdt_pairRemoveLiquidity` `{pool, position, quoteOut, tokensOut}` | Withdraws the whole position `"txid:index"` (lower-case hex), which must be this wallet's and in `pool`. `quoteOut` and `tokensOut` are what the page showed for it; one of the two may be `"0"` | `{txid, confirmed}` |
+| `kusdt_pairOpen` `{token, quoteIn, tokensIn}` | Makes a new pool for `token` and opens it with `quoteIn` kUSDT (at least 1 kUSDT) and `tokensIn` tokens: two transactions | `{poolId, genesisTxid, openTxid, confirmed, proof}` |
+| `kusdt_pairFinish` `{pool}` | Makes the first deposit into a pool this wallet made and never opened, with the amounts chosen when it was made | The same as `kusdt_pairOpen` |
+| `kusdt_pairFreeEmpty` `{token}` | Frees the KAS of up to two of the wallet's empty states of `token` (a sale of a whole state leaves one), those that carry the most KAS, in one transfer to itself. The window shows what comes back for the states joined this time. When nothing would come back (they carry no more KAS than the 1.5 KAS the one state left must hold, and the fee), Approve stays off and nothing is sent | `{txid, freed}`: `freed` in sompi, after the network fee; always above zero |
+| `kusdt_pairUnopened` | Nothing is sent and no window opens | `[{poolId, tokenCovid, quoteIn, tokensIn, at}]`: the pools this wallet's key made on the current network and never opened (`at` in milliseconds) |
+
+`confirmed` is `true` when the wallet's node showed the transaction accepted while the wallet waited, `false` when
+it was sent and not seen accepted yet. `proof` is what proves a new pool to the pools index, should the index not list
+it by itself: the pool's ID, its genesis, its state and where its coins and the first position are, all as strings
+and small integers. A page hands it to the index (`POST /pair-claims`), which checks all of it.
+
+How each one is held:
+
+- **A swap never goes below `minOut`.** The window shows the wallet's quote. If the pool gives less than `minOut`
+  when the window opens, Approve stays off. If the pool moves before the swap goes in, the wallet goes ahead on its
+  own only for at least the quote the window showed; for less, and still at least `minOut`, it sends nothing and
+  shows the new numbers for the user to approve again; below `minOut` the request fails.
+- **A deposit** puts in at most what the window showed of either side. It is sent only if it still gives at least
+  99 % of the shares, and takes at least 99 % of each amount, both of what the page showed (`shares`,
+  `quoteNeeded`, `tokensNeeded`) and of what the window showed. Otherwise nothing is sent and the request fails.
+  A page whose figures are more than 1 % above the pool's when the window opens finds Approve off.
+- **A withdrawal** is sent only if it gives at least 99 % of each amount, both of what the page showed (`quoteOut`,
+  `tokensOut`) and of what the window showed.
+- **A new pool** is two transactions: the pool's genesis, then the first deposit, which sets the price. The window
+  says so, shows the price the two amounts set, and that about 4 KAS stays in the pool and its reserves for good.
+  The first deposit is built before the genesis is sent, so a wallet that could not pay for it sends nothing; nor is
+  the genesis sent when that deposit would give its change to the network (see the network fee below). The
+  wallet waits for the genesis to be in a block before it sends the deposit. It remembers the pool before the
+  genesis goes out (in its own storage, per network and key), and reads the record back: if it is not there, the
+  genesis is not sent. If the deposit then does not go out, the error says the
+  pool can be finished later, `kusdt_pairUnopened` lists it, and `kusdt_pairFinish` makes its first deposit. What the
+  wallet remembers is not trusted when it is used: the pool is proven genuine again and found on the node first.
+  The record is dropped once the deposit is seen accepted (`confirmed: true`). After `confirmed: false` it stays, and
+  `kusdt_pairUnopened` keeps listing the pool, until the wallet next opens an open pools window more than ten minutes
+  after the pool was made and finds it no longer on the chain as it was made (opened, or never made). The window of
+  a `kusdt_pairFinish` looks for the pool on the node as it was made when it opens: for a pool that is not there and
+  was made more than ten minutes ago it says so, forgets the record and keeps Approve off (the page hears only the
+  user's rejection); for one made more recently it says the node does not show the pool yet, keeps the record, and
+  an approval fails with "This pool is not on the chain as it was made" if the pool is still not there. The wallet
+  keeps at most 20 such records per network and key and never drops one for a newer one: with 20, the window of
+  `kusdt_pairOpen` says so and Approve stays off.
+- **Merges first.** A swap, a deposit and a first deposit each spend one coin of kUSDT and one of the token. When
+  no single coin holds enough, the wallet joins coins first, in extra transactions. Each goes in the wallet's
+  Activity, and an error after them says how many went out.
+- **The network fee is shown as an estimate, and its rate is held.** The window shows about what the request's
+  transactions pay at the feerate the wallet's node names then, as a range measured for each kind. At 100 sompi a
+  gram: a swap 0.07 to 0.155 KAS, a deposit 0.08 to 0.175 KAS, a withdrawal 0.065 to 0.155 KAS, a first deposit
+  0.07 to 0.175 KAS, a new pool's two transactions together 0.074 to 0.241 KAS, a merge or a freeing 0.017 to
+  0.03 KAS. Within a range the fee is higher the larger the KAS coin that pays. As for the
+  KAS pool's requests, the wallet builds nothing when the node's feerate is more than half as much again as the one
+  its window showed: the request fails and names both rates. Nor does it send a transaction that would give the
+  network more than 0.05 KAS of change too small to keep (under 0.2 KAS) on top of the fee its size needs: with too
+  little KAS in the wallet for the change to come back, the request fails and says so. It sends none that would pay
+  more than 3 KAS.
+- **Not seen accepted yet.** The request's own transaction is listed in the wallet's Activity as "Not confirmed
+  yet" as soon as the node took it, while the wallet still waits for its outcome (up to half a minute; a minute and a
+  half for a first deposit), so a window closed in that time leaves it there. One answered with `confirmed: false`
+  stays so and is looked at again whenever the wallet refreshes, as a KAS pool transaction is: it then reads as
+  done, or as "Did not go through" when another transaction took the pool first. A try that lost the race for the
+  pool before the wallet tried again reads as "Did not go through" at once.
+
+| Code | Meaning |
+|---|---|
+| `4100` | The site isn't connected on the wallet's current network, or the Terms of Service are not accepted. For `kusdt_pairUnopened` with `data: { locked: true }`: the wallet is locked (as for `kusdt_getBalances`) |
+| `4001` | The user rejected the request, or closed the window. Also what the page hears when the window could not offer the request at all and the user closed it: the pool is not genuine, the position is not this wallet's, the pool is not one this wallet remembers making, or the pool no longer gives what the page set or showed. The window says which, and Approve stays off |
+| `4200` | Open pools are not set up on the wallet's current network (Testnet and Local today). The message is "Open pools are not set up on Testnet." |
+| `-32002` | Busy, as for every other request |
+| `-32602` | Malformed params: a `pool` or `token` that is not 64 hex characters, an amount that is not a whole number from 1 to 2⁶¹ - 1, a `side` other than `"buy"` or `"sell"`, a `position` that is not `"txid:index"`, or both of a withdrawal's amounts `"0"`. The message names what the method takes. A wallet before 1.0.5 answers every `kusdt_pair…` method the same |
+| `-32603` | Approved, and the wallet could not do it, in the message's words: the pool moved below what the page set or showed, not enough kUSDT, tokens or KAS, the wallet's holding of the token is no longer the one the window showed, the node's feerate rose above what the window showed allows, a transaction would give its change to the network, the pool is not on the chain as it was made, the pools index answered in a form the wallet does not understand, the node refused the transaction. "Closed while sending" and "may have been sent" mean a transaction may have gone out: for `kusdt_pairOpen`, ask `kusdt_pairUnopened` before trying again |
 
 ## Events
 

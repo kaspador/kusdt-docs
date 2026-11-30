@@ -21,6 +21,8 @@ The simplest integration is a link. The web app is at `https://trestly.io`. Its 
 | `/buy` | Buy kUSDT with a card ([below](#buy-with-card)) |
 | `/swap` | KAS⇄kUSDT swaps |
 | `/pool` | Liquidity in KasPool |
+| `/pools` | Open pools of kUSDT against standard KCC-20 tokens |
+| `/pool/<pool covenant ID>` | A particular open pool, identified by its 64-character hexadecimal covenant ID |
 | `/portfolio` | What the connected wallets hold |
 | `/reserves` | Proof of reserves |
 | `/network` | The Reserves page opened at its Bridge status: each network working or paused, the contracts, the kUSDT and pool IDs |
@@ -28,8 +30,12 @@ The simplest integration is a link. The web app is at `https://trestly.io`. Its 
 | `/terms` | The [Terms of Service](/reference/terms/) |
 | `/privacy` | The [Privacy Policy](/reference/privacy/) |
 
-Any other path opens the main page. `/bridge` reads two query parameters, and no page reads any other of yours (`/buy`
-keeps its own purchase in the address, as `?session=`):
+Choose a pool on `/pools` and copy its address to link directly to it. The pool ID identifies the pool, not the token.
+Links of the older form `/pools?pool=<pool covenant ID>` also work. A valid pool address that cannot be resolved says
+so; it does not open a different pool.
+
+Any other path opens the main page. `/bridge` reads two query parameters (`/buy` keeps its own purchase in the
+address, as `?session=`):
 
 | Parameter | Effect |
 |---|---|

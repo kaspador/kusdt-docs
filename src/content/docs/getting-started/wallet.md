@@ -3,13 +3,13 @@ title: The wallet
 description: The kUSDT wallet extension, what it does, how it verifies what it shows, and how to hold kUSDT in any KCC-20 wallet.
 ---
 
-kUSDT Wallet is a browser extension (Manifest V3) in `wallet/extension`. It is built and tested against the local stack, and it runs on the public testnet at [testnet.trestly.io](https://testnet.trestly.io). Its mainnet version is in the [Chrome Web Store](https://chromewebstore.google.com/detail/kusdt-wallet/nnncenjlgkigbhjhhkbbmnnofbefenob) since 17 November 2026: 1.0.0 then, **1.0.2** now ([Install](#install)).
+kUSDT Wallet is a browser extension (Manifest V3) in `wallet/extension`. It is built and tested against the local stack, and it runs on the public testnet at [testnet.trestly.io](https://testnet.trestly.io). Its mainnet version is in the [Chrome Web Store](https://chromewebstore.google.com/detail/kusdt-wallet/nnncenjlgkigbhjhhkbbmnnofbefenob) since 17 November 2026: 1.0.0 then, **1.0.5** now ([Install](#install)).
 
 ## Install
 
 For Chromium browsers on a computer: Chrome, Brave and Edge. There is no phone version, and the web app says so on a phone.
 
-**Mainnet: kUSDT Wallet 1.0.2.** Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/kusdt-wallet/nnncenjlgkigbhjhhkbbmnnofbefenob), which also keeps it up
+**Mainnet: kUSDT Wallet 1.0.5.** Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/kusdt-wallet/nnncenjlgkigbhjhhkbbmnnofbefenob), which also keeps it up
 to date. In Edge, turn on "Allow extensions from other stores" when it asks. Install no build that claims to be kUSDT
 Wallet from anywhere else.
 
@@ -44,6 +44,9 @@ the terms have not been accepted yet. Only the network's name is answered, as it
 
 Since wallet 0.9.21, at the bottom of **Settings**, under the version, the wallet links the Terms of Service and the
 [Privacy Policy](/reference/privacy/) in the web app (`https://trestly.io/privacy` on Mainnet), each in a new tab.
+
+Since wallet 1.0.6, **Settings > Show recovery phrase** shows your recovery phrase again, after your password, so you
+can check your written copy. Make sure nobody can see your screen, and never type the words into a website.
 
 ## What it does
 

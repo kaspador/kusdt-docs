@@ -35,7 +35,7 @@ As of 26 November 2026. Order follows the project's working plan; apart from wha
   `mainnet-v0.9.8-rc.25`: five independent signer operators, two monitors, and the web app open to anyone at
   [trestly.io](https://trestly.io), with the Reserves page live. The addresses are on
   [Status](/overview/status/#addresses).
-- kUSDT Wallet in the [Chrome Web Store](https://chromewebstore.google.com/detail/kusdt-wallet/nnncenjlgkigbhjhhkbbmnnofbefenob) since 17 November 2026, now at version 1.0.2.
+- kUSDT Wallet in the [Chrome Web Store](https://chromewebstore.google.com/detail/kusdt-wallet/nnncenjlgkigbhjhhkbbmnnofbefenob) since 17 November 2026, now at version 1.0.5.
 - The bridge fee down to 0 % on both vaults on 21 November 2026, through the vault owner's 48-hour delay, leaving only
   the minimum fees ([Fees](/protocol/fees/)).
 

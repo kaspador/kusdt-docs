@@ -23,6 +23,7 @@ This page walks through it with examples. The full reference, with every rule, i
 
 ```ts
 window.kusdt.isKusdtWallet            // true
+window.kusdt.methods                  // every method this wallet takes (since 1.0.5)
 window.kusdt.request({ method, params }): Promise<result>
 window.kusdt.on(event, listener)      // returns window.kusdt
 window.kusdt.removeListener(event, listener)
@@ -31,6 +32,7 @@ window.kusdt.removeListener(event, listener)
 | Method | Params | Result | Opens the wallet's window |
 |---|---|---|---|
 | `kaspa_getNetwork` | none | `"mainnet"`, `"testnet-10"` or `"simnet"` | Never. Answered to any page |
+| `kusdt_capabilities` | none | `{methods}`: every method this wallet takes (since 1.0.5) | Never. Answered to any page |
 | `kaspa_requestAccounts` | none | `[address]` | Once, to approve the site |
 | `kaspa_switchNetwork` | `{network}` | The network the wallet is on afterwards | Unless the wallet is already there |
 | `kusdt_getBalances` | none | `{kas, kusdt}` | Never |
@@ -39,6 +41,8 @@ window.kusdt.removeListener(event, listener)
 | `kusdt_swap` | `{side, amountIn, minOut}` | `{txid, amountOut}` | Every time |
 | `kusdt_addLiquidity` | `{kasIn, tokensIn}` | `{txid, shares}` | Every time |
 | `kusdt_removeLiquidity` | `{position}` | `{txid}` | Every time |
+| `kusdt_pairSwap`, `kusdt_pairAddLiquidity`, `kusdt_pairRemoveLiquidity`, `kusdt_pairOpen`, `kusdt_pairFinish`, `kusdt_pairFreeEmpty` | [Open pools](/protocol/wallet-provider/#open-pools) (since 1.0.5) | See there | Every time |
+| `kusdt_pairUnopened` | none | The open pools this wallet made and never opened | Never |
 
 No other method exists. In particular there is **no method to send KAS**: `kusdt_send` sends kUSDT only. To be paid in
 KAS, show your address and ask the user to send from the wallet's own Send screen.
@@ -71,7 +75,7 @@ rather than to a download of your own.
 
 ## 2. Check the network
 
-`kaspa_getNetwork` is the only method that answers before the site is connected. Compare it with the network your
+`kaspa_getNetwork` and `kusdt_capabilities` are the only methods that answer before the site is connected. Compare it with the network your
 page is built for:
 
 ```js
@@ -175,6 +179,17 @@ payout with `GET /redeems/:txid/:outputIndex` ([Coordinator API](/protocol/coord
 Swaps and liquidity (`kusdt_swap`, `kusdt_addLiquidity`, `kusdt_removeLiquidity`) work the same way, with the pool's
 own rules: see [The pool](/protocol/wallet-provider/#the-pool) and [Pool swaps](/integrate/websites/#pool-swaps).
 
+Since 1.0.5 the wallet also takes requests for open pools, the pools of kUSDT against any token that anyone opens
+(`kusdt_pairSwap` and the other `kusdt_pair…` methods). Ask them only of a wallet that lists them:
+
+```js
+const takesOpenPools = kusdt.methods?.includes('kusdt_pairSwap')
+  ?? (await kusdt.request({ method: 'kusdt_capabilities' }).catch(() => null))?.methods?.includes('kusdt_pairSwap');
+```
+
+The wallet proves each pool genuine itself and shows its own numbers; the params, results and rules are on
+[Open pools](/protocol/wallet-provider/#open-pools).
+
 ## 7. Follow changes
 
 ```js
@@ -204,7 +219,7 @@ A refused request rejects with an `Error` that carries `code`, `message` and som
 |---|---|---|
 | `4001` | The user rejected the request or closed the window; or it waited 5 minutes and another site's request took its place | Leave it. Let the user ask again |
 | `4100` | The site isn't connected on the wallet's current network, or the Terms of Service are not accepted. With `data.locked`, the wallet is locked | Show a Connect button, or say the wallet is locked |
-| `4200` | Nothing is deployed on the network asked for in this wallet | Tell the user, don't retry |
+| `4200` | Nothing is deployed on the network asked for in this wallet; or, for a `kusdt_pair…` method, open pools are not set up on the wallet's network | Tell the user, don't retry |
 | `4900` | The wallet was reloaded or updated, or isn't reachable from this page | Ask the user to reload the page |
 | `-32002` | Busy: another request is open in the window, this site already has 8 requests waiting, one waited 45 seconds, or the site was declined three times in two minutes and waits a minute | Wait, then try again. Don't loop |
 | `-32602` | Malformed params: an unknown method, a bad amount or address, or params over 4 096 characters, nested more than 4 deep, or not plain JSON | Fix the request. A wallet without a method answers the same |
@@ -234,7 +249,7 @@ Every request that opens the window works the same way:
 |---|---|
 | Pages that get `window.kusdt` | `https://` pages and `http://localhost`, `http://127.0.0.1`; top frame only; not sandboxed pages |
 | Params | At most 4 096 characters, 4 levels deep, JSON values only (`-32602` before it leaves the page) |
-| Amounts | Positive integers up to 10¹⁸, as decimal strings or safe integers |
+| Amounts | Positive integers up to 10¹⁸, as decimal strings or safe integers; for the open pools' methods up to 2⁶¹ - 1 (2305843009213693951) |
 | Requests waiting per site, and per tab | 8 (`-32002` past it) |
 | Time a request waits behind the site's earlier ones | 45 seconds (`-32002`) |
 | Time a request may wait in the window | 5 minutes |

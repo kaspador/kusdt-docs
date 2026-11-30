@@ -112,3 +112,21 @@ Examples:
 echo '{"chain":1,"address":"1111111111111111111111111111111111111111"}' | kusdt-tx burn-owner
 kusdt-tx template
 ```
+
+## Open pools
+
+The [open pools](/contracts/pair-pool/) have builders of their own, in the same shapes as the KasPool ones:
+
+| Command | Builds or answers |
+|---|---|
+| `pair-genesis` | A new, empty pool: one output of a fresh covenant ID and nothing else of it |
+| `pair-check-genesis` | Whether a pool is genuine: the covenant ID of an empty pool alone at the given genesis outpoint, compared with the pool's. IDs are compared as bytes; the KAS floor (1 KAS) can be raised by the caller, never lowered |
+| `pair-open` | The first deposit, with the opener's signature (at least 1 kUSDT) |
+| `pair-buy`, `pair-sell` | A swap, at no more than the quote |
+| `pair-add` | A deposit of exactly what its shares cost |
+| `pair-remove` | A position burnt for its share of both reserves |
+| `pair-sweep` | The fee owed, paid to the fee key's own state |
+| `pair-position-transfer` | A position to a new owner |
+| `pair-quote` | `buy`, `sell`, `add` and `remove` quotes, as the covenant accepts them |
+| `pair-script` | The locking script of a `PairPool` or `PairPosition` state |
+| `covenant-id` | The covenant ID a genesis gives the outputs it authorized |

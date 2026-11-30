@@ -114,7 +114,7 @@ an address on the US Treasury's sanctions list. The contracts themselves are pub
 
 kUSDT Wallet, KasWare (0.11.6 or later), Kastle (2.62.2 or later), Kasanova (its in-app browser with KCC-20 signing
 support) and Kaspire show kUSDT and work with the web app: swap, bridge back and the pool. kUSDT Wallet's mainnet
-version is 1.0.2 ([The wallet](/getting-started/wallet/#install)). On a phone, use Kasanova or the Kaspire app. kUSDT
+version is 1.0.5 ([The wallet](/getting-started/wallet/#install)). On a phone, use Kasanova or the Kaspire app. kUSDT
 uses the standard KCC-20 template, so a wallet that adds KCC-20 support can read it. Always check the covenant ID.
 
 On the web app, KasWare, Kastle, Kasanova and Kaspire sign the transactions the page builds and show the balance change

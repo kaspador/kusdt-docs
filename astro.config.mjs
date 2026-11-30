@@ -80,6 +80,7 @@ export default defineConfig({
             'getting-started/web-app',
             'getting-started/bridge-in',
             'getting-started/swap',
+            'getting-started/open-pools',
             'getting-started/buy-with-card',
             'getting-started/redeem',
             'getting-started/wallet',
@@ -139,7 +140,7 @@ export default defineConfig({
         },
         {
           label: 'Contracts',
-          items: ['contracts/bridge-mint', 'contracts/kusdt-token', 'contracts/kaspool', 'contracts/kusdt-vault', 'contracts/buy-forwarder'],
+          items: ['contracts/bridge-mint', 'contracts/kusdt-token', 'contracts/kaspool', 'contracts/pair-pool', 'contracts/kusdt-vault', 'contracts/buy-forwarder'],
         },
         {
           label: 'Security',
