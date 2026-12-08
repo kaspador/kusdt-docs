@@ -70,10 +70,11 @@
 <p>The proportional part rounds <strong>up</strong> to the next base unit (10⁻⁶ USDT). A release always pays exactly this. A
 deposit pays this while all of it fits under half of its vault’s deposit meter (on mainnet at the launch: the meter and the deposit together at most 6 250 USDT), and more for the part above that, when many deposits were made on its chain in the last 24 hours: see
 <a href="#the-rising-deposit-fee">the rising deposit fee</a> below.</p>
-<p><strong>Since 21 November 2026 the rate is 0 % on both vaults</strong> (the owner’s decision of 19 November 2026, carried out
-through the vault owner’s 48-hour delay). So a release pays exactly its minimum, and a deposit pays the 0.10 USDT
-minimum unless the day’s deposits have filled its vault’s meter past half. At the launch the rate was 0.50 % each
-way, with a 0.50 USDT minimum per deposit.</p>
+<p><strong>Since 8 December 2026 the rate is 0.30 % each way on both vaults</strong> (the owner’s decision of 5 December 2026,
+carried out through the vault owner’s 48-hour delay), with the same minimums as before: 0.10 USDT per deposit, and
+5 USDT per release on Ethereum or 0.50 USDT on BNB Chain. A deposit pays more only once the day’s deposits have
+filled its vault’s meter past half. At the launch the rate was 0.50 % each way, with a 0.50 USDT minimum per
+deposit. From 21 November 2026 until 8 December 2026 it was 0 %, so only the minimums were left.</p>
 <table>
 <thead>
 <tr>
@@ -85,7 +86,7 @@ way, with a 0.50 USDT minimum per deposit.</p>
 <tbody>
 <tr>
 <td><code dir="auto">feeBps</code> (both directions)</td>
-<td>0 since 21 November 2026 (50, which is 0.50 %, at the launch)</td>
+<td>30, which is 0.30 %, since 8 December 2026 (50 at the launch, 0 from 21 November 2026)</td>
 <td>at most 100 (1 %)</td>
 </tr>
 <tr>
@@ -127,17 +128,17 @@ way, with a 0.50 USDT minimum per deposit.</p>
 <tr>
 <td>Deposit</td>
 <td><code dir="auto">units − fee</code> in kUSDT</td>
-<td>Every amount, at the plain rate of 0 % (100 USDT at the launch’s 0.50 %)</td>
+<td>33.33 USDT (100 USDT at the launch’s 0.50 %)</td>
 </tr>
 <tr>
 <td>Release on Ethereum</td>
 <td><code dir="auto">units − fee</code> in USDT</td>
-<td>Every amount (1 000 USDT at the launch’s 0.50 %)</td>
+<td>1 666.67 USDT (1 000 USDT at the launch’s 0.50 %)</td>
 </tr>
 <tr>
 <td>Release on BNB Chain</td>
 <td><code dir="auto">units − fee</code> in BSC-USD</td>
-<td>Every amount (100 USDT at the launch’s 0.50 %)</td>
+<td>166.67 USDT (100 USDT at the launch’s 0.50 %)</td>
 </tr>
 <tr>
 <td>Refund</td>
@@ -162,7 +163,7 @@ meter stands:</p>
 <tbody>
 <tr>
 <td>Under half full</td>
-<td><code dir="auto">feeBps</code>: 0 % since 21 November 2026 (0.50 % at the launch)</td>
+<td><code dir="auto">feeBps</code>: 0.30 % since 8 December 2026 (0.50 % at the launch, 0 % from 21 November 2026)</td>
 </tr>
 <tr>
 <td>From half full to full</td>
@@ -177,7 +178,7 @@ meter stands:</p>
 <p>A deposit pays each of its units at the rate where the meter stands as that unit goes in, so splitting a deposit
 into smaller ones changes nothing about the rising rate. Each deposit still pays at least the minimum deposit fee,
 and is rounded up on its own: two deposits of 10 USDT pay 0.20 USDT, where one of 20 USDT pays 0.10. With the
-values since 21 November 2026, where each vault’s meter is 12 500 USDT:</p>
+values since 8 December 2026, where each vault’s meter is 12 500 USDT:</p>
 <table>
 <thead>
 <tr>
@@ -190,22 +191,22 @@ values since 21 November 2026, where each vault’s meter is 12 500 USDT:</p>
 <tr>
 <td>1 000 USDT</td>
 <td>Empty</td>
-<td>0.10 USDT (0.01 %): the minimum</td>
+<td>3.00 USDT (0.30 %): the plain rate</td>
 </tr>
 <tr>
 <td>8 000 USDT</td>
 <td>Empty</td>
-<td>6.125 USDT (0.07 %): 6 250 under half the meter, 1 750 on the line</td>
+<td>29.39 USDT (0.36 %): 6 250 under half the meter, 1 750 on the line</td>
 </tr>
 <tr>
 <td>8 000 USDT</td>
 <td>6 250 USDT (half)</td>
-<td>121.875 USDT (1.52 %): 6 250 on the line, 1 750 at the full rate</td>
+<td>131.25 USDT (1.64 %): 6 250 on the line, 1 750 at the full rate</td>
 </tr>
 <tr>
 <td>1 000 USDT</td>
 <td>9 375 USDT (three quarters)</td>
-<td>14.50 USDT (1.45 %)</td>
+<td>15.76 USDT (1.57 %)</td>
 </tr>
 <tr>
 <td>1 000 USDT</td>
@@ -214,7 +215,8 @@ values since 21 November 2026, where each vault’s meter is 12 500 USDT:</p>
 </tr>
 </tbody>
 </table>
-<p>At the launch’s 0.50 % the same five deposits paid 5.00, 44.90, 137.50, 16.60 and 25.00 USDT.</p>
+<p>At the launch’s 0.50 % the same five deposits paid 5.00, 44.90, 137.50, 16.60 and 25.00 USDT, and at the 0 % of
+21 November to 8 December 2026 they paid 0.10, 6.125, 121.875, 14.50 and 25.00 USDT.</p>
 <p>A full meter is empty again 24 hours later, and half empty, back at the plain rate, after 12 hours.</p>
 <p><strong>Why.</strong> The signers sign for a limited amount a day, across both chains (see
 <a href="/kusdt-docs/protocol/limits/#at-the-mainnet-launch">Limits</a>). At the flat fee one party could use that up cheaply, and other
@@ -222,7 +224,8 @@ people’s deposits then waited. With the rising fee, the more of the day’s li
 deposit pays. Each meter is a quarter of the signers’ daily limit, so the two meters are full by the time half the
 day’s limit is used. A meter of half the limit (the first choice) drained fast enough that deposits spread over the
 day, one 8 000 USDT deposit into each vault every 7.6 hours, kept the whole limit in use at the plain rate (0.50 % then). At
-a quarter the same steady flow pays about 2.1 % (about 2.2 % at the launch’s 0.50 %).</p>
+a quarter the same steady flow pays about 2.2 %, as it did at the launch’s 0.50 % (about 2.1 % at the 0 % of
+21 November to 8 December 2026).</p>
 <p><strong>Deposits only.</strong> A bridge back to Ethereum or BNB Chain always pays the flat fee. The vault sets a release’s fee
 after you have burnt your kUSDT on Kaspa, and a burn cannot be undone, so you could not refuse a higher fee at that
 point. This also means that using up the day’s limit in the bridge-back direction still costs only the flat fee
@@ -230,7 +233,7 @@ point. This also means that using up the day’s limit in the bridge-back direct
 <p><strong>You get at least what you were shown, less 0.25 % of the deposit, or nothing is sent.</strong> Another deposit can land
 just before yours and raise your fee. So the web app and the wallet send every deposit as <code dir="auto">depositAtLeast</code>, which
 names the least kUSDT the deposit may mint: what they showed you, less a quarter of a percent of the deposit. For a
-100 USDT deposit shown as 99.90 kUSDT, that least is 99.65 kUSDT. If the fee has risen by more than that,
+100 USDT deposit shown as 99.70 kUSDT, that least is 99.45 kUSDT. If the fee has risen by more than that,
 the vault reverts the deposit and takes nothing. The web app also reads the vault again right before it asks you to
 sign: if the fee has already moved past that margin, it sends nothing and shows the new figures.</p>
 <p>The meter’s size and top rate are set when the vault is created, and the owner can change them with
