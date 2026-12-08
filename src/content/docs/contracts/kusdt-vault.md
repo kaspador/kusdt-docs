@@ -134,7 +134,7 @@ that was paid is `isRefunded(nonce)` with `pendingRefunds(nonce).recipient` zero
 
 | Parameter | Ethereum | BNB Chain |
 |---|---|---|
-| `feeBps` | 0 since 21 November 2026 (50, which is 0.50 %, at the launch) | same |
+| `feeBps` | 30, which is 0.30 %, since 8 December 2026 (50 at the launch, 0 from 21 November 2026) | same |
 | `minDepositFee` | 100 000 (0.10 USDT) since 21 November 2026 (500 000 at the launch) | same |
 | `minReleaseFee` | 5 000 000 (5 USDT) | 500 000 (0.50 USDT) |
 | `minDeposit` / `maxDeposit` | 10 000 000 / 8 000 000 000 (10 / 8 000 USDT) at the launch | same |

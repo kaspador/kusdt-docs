@@ -232,8 +232,8 @@ party") where the capacity is close to the signers' limit, and `/health` names e
 **Rebalancing uses the bridge's own paths.** No key can move backing from one vault to the other. When one chain runs
 short, an operator holding kUSDT redeems it from the vault that has plenty, moves the USDT across (an exchange or
 another bridge), and deposits it into the short vault, which mints the same kUSDT back. Backing moves for the bridge fees
-(since 21 November 2026 only the minimums, and the rising deposit fee into a busy vault; 0.5 % each way at the
-launch) plus the cost of the crossing, and no new trust is added. See [Operations](/developers/operations/#rebalancing-the-vaults).
+(since 8 December 2026 0.30 % each way with the minimums, and the rising deposit fee into a busy vault; 0.5 % each
+way at the launch, only the minimums from 21 November 2026) plus the cost of the crossing, and no new trust is added. See [Operations](/developers/operations/#rebalancing-the-vaults).
 
 **kUSDT is backed by the two vaults together.** If one chain's stablecoin depegs or is mis-minted, kUSDT minted from
 it can redeem real USDT from the other vault, up to the release allowances (Daybreak [22]). Nothing on either chain
@@ -260,14 +260,15 @@ deposits, [8] for payouts): a deposit made then waits, and is minted when there 
 Raising the limit only raises the money such a party needs.
 
 **Deposits: the fee rises with use.** Decided on 10 November 2026. Each vault's deposit fee goes up as the day's
-deposits on it grow: the plain rate (0 % since 21 November 2026, 0.50 % at the launch) until its deposit meter
+deposits on it grow: the plain rate (0.30 % since 8 December 2026, 0.50 % at the launch, 0 % from 21 November 2026) until its deposit meter
 is half full, rising in a straight line to 2.50 % at a full meter, and 2.50 % while it stays full ([Fees](/protocol/fees/#the-rising-deposit-fee)). Each vault's meter is a
 quarter of the signers' limit (decided on 14 November 2026), so both meters are full once half the limit is used.
-With the values since 21 November 2026, filling both meters from empty costs about 160 USDT in deposit fees on
-25 000 USDT, and the other 25 000 of the day's limit, deposited while the meters are full, pays 2.50 %: about
-780 USDT for the whole 50 000, against only the 0.10 USDT minimum per deposit at a flat rate of 0 % (at the
-launch's 0.50 %: 250 USDT, 875 USDT, and 250 at the flat rate). Spread over the day, one 8 000 USDT deposit into
-each vault every 7.6 hours, the same use pays about 2.1 %. With meters of half the limit, the first choice, that
+With the values since 8 December 2026, filling both meters from empty costs 212.50 USDT in deposit fees on
+25 000 USDT, and the other 25 000 of the day's limit, deposited while the meters are full, pays 2.50 %:
+837.50 USDT for the whole 50 000, against 150 USDT at a flat rate of 0.30 % (at the
+launch's 0.50 %: 250 USDT, 875 USDT, and 250 at the flat rate; at the 0 % of 21 November to 8 December 2026,
+about 160 USDT and about 780 USDT, against only the 0.10 USDT minimum per deposit). Spread over the day, one
+8 000 USDT deposit into each vault every 7.6 hours, the same use pays about 2.2 %. With meters of half the limit, the first choice, that
 steady flow paid only the plain rate (run 21, R21-ECON-1). This makes the attack cost more. It does not rule it out: a meter drains over a day, so a
 party willing to pay can do it again the next day. Honest depositors pay the higher rate too while a meter is more
 than half full, and the web app says so.
@@ -275,8 +276,9 @@ than half full, and the web app says so.
 **Bridging back: still the flat fee.** The rising fee covers deposits only. A release's fee is set by the vault
 after the kUSDT is burnt, and a burn cannot be undone, so nobody could refuse a higher fee at that point. So
 someone holding kUSDT can still use up the signers' limit for payouts by bridging back that much, for the release
-fee alone: since 21 November 2026 a flat 5 USDT on Ethereum or 0.50 USDT on BNB Chain per payout, whatever its size
-(at the launch's 0.50 %, 250 USDT on 50 000). Other people's payouts then wait, up to a day. Nothing is lost.
+fee alone: since 8 December 2026 0.30 %, 150 USDT on 50 000, and at least 5 USDT on Ethereum or 0.50 USDT on BNB
+Chain per payout (at the launch's 0.50 %, 250 USDT on 50 000; from 21 November 2026 only those minimums). Other
+people's payouts then wait, up to a day. Nothing is lost.
 
 **Accepted for the launch** (the owner's decision of 14 November 2026): one daily limit shared by everyone, in both
 directions. A per-person limit was the other choice. Planned later: a withdrawal fee that rises as the day's limit
@@ -364,8 +366,9 @@ warns when the funding address holds less than 50 KAS.
 
 - Raise the minimum deposit fee (`setFees` on each vault, through the owner's 48-hour delay; at most 50 USDT). At
   0.50 USDT (the launch value) it is back at about 0.40 to 0.55 USDT a KAS. Raising the minimum deposit
-  (`setDepositLimits`) does not help while the rate is 0 %: below half the meter every deposit pays the minimum fee,
-  whatever its size.
+  (`setDepositLimits`) helps too at the rate of 0.30 % (since 8 December 2026): a deposit of at least 50 USDT pays at
+  least 0.15 USDT. It did not while the rate was 0 % (21 November to 8 December 2026): below half the meter every
+  deposit then paid the minimum fee, whatever its size.
 - Or lower the KAS each minted state carries (`kaspa.tokenValue` in the coordinator's deployment file, 1.5 KAS at the
   launch). The minter refuses a minted output under 1 KAS, so this takes it down by a third at most, and a holder with
   no other KAS then has less to pay a transfer's fee from.

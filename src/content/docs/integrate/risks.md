@@ -57,8 +57,8 @@ security pages are the full account, and they change as the project does: link t
 - **The pool caps sells and can be paused.** Sells may take at most 10 % of the pool's KAS per hour, net of buys; a
   paused pool takes no swaps ([The pool caps sells](/security/known-limits/#the-pool-caps-sells),
   [The pool can be paused](/security/known-limits/#the-pool-can-be-paused)).
-- **Fees and KAS.** Bridging costs a fee each way (today 0.10 USDT per deposit, more after many deposits in a day;
-  5 USDT per payout on Ethereum, 0.50 USDT on BNB Chain), swaps cost 0.50 %, and every Kaspa transaction pays a network fee.
+- **Fees and KAS.** Bridging costs a fee each way (0.30 % since 8 December 2026: at least 0.10 USDT per deposit, more
+  after many deposits in a day; at least 5 USDT per payout on Ethereum, 0.50 USDT on BNB Chain), swaps cost 0.50 %, and every Kaspa transaction pays a network fee.
   A burn output locks 0.3 KAS for good ([Fees](/protocol/fees/),
   [Burns lock KAS too](/security/known-limits/#burns-lock-kas-too)).
 - **Buying with a card adds Stripe and the Buy service.** Stripe sells the USDC under its own terms and identity

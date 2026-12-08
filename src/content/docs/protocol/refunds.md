@@ -40,12 +40,12 @@ The vault then queues the refund and emits `RefundQueued(nonce, recipient, units
 The depositor gets back exactly the `minted` amount of the original deposit. The deposit fee is kept. No
 release fee is charged.
 
-With the fees since 21 November 2026, and an empty deposit meter:
+With the fees since 8 December 2026, and an empty deposit meter:
 
 | Deposit | Deposit fee (kept) | Refund |
 |---|---|---|
-| 100 USDT | 0.10 | 99.90 |
-| 8 000 USDT | 6.125 | 7 993.875 |
+| 100 USDT | 0.30 | 99.70 |
+| 8 000 USDT | 29.39 | 7 970.61 |
 
 A refund always returns what that deposit would have minted, at the fee it paid when it was made.
 

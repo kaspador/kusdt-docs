@@ -38,6 +38,8 @@ As of 26 November 2026. Order follows the project's working plan; apart from wha
 - kUSDT Wallet in the [Chrome Web Store](https://chromewebstore.google.com/detail/kusdt-wallet/nnncenjlgkigbhjhhkbbmnnofbefenob) since 17 November 2026, now at version 1.0.5.
 - The bridge fee down to 0 % on both vaults on 21 November 2026, through the vault owner's 48-hour delay, leaving only
   the minimum fees ([Fees](/protocol/fees/)).
+- The bridge fee back to 0.30 % each way on both vaults on 8 December 2026, through the same 48-hour delay, with the
+  same minimum fees ([Fees](/protocol/fees/)).
 
 ## Next
 
